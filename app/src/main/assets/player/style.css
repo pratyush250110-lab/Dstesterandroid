@@ -366,7 +366,7 @@ body[data-ui-theme="glass"] #boot .boot-card{background-image:linear-gradient(14
 .settings-card .setting-row{color:var(--ui-text)}
 .settings-card .settings-note,body[data-ui-theme="dark"] .settings-note,body[data-ui-theme="amoled"] .settings-note{color:var(--ui-muted)}
 body[data-ui-theme="dark"] .theme-select,body[data-ui-theme="amoled"] .theme-select{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
-body.low-ui-effects *,body.low-ui-effects *::before,body.low-ui-effects *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+body.low-ui-effects .overlay,body.low-ui-effects .overlay *,body.low-ui-effects .overlay *::before,body.low-ui-effects .overlay *::after,body.low-ui-effects #arrangeBar,body.low-ui-effects #arrangeBar *,body.low-ui-effects #toast,body.low-ui-effects .console .side,body.low-ui-effects .console .side *,body.low-ui-effects .console .middle>.top-trim,body.low-ui-effects .console .middle>.brand,body.low-ui-effects .console .middle>.hinge,body.low-ui-effects .console .middle>.now-playing{animation:none!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
 body.low-ui-effects .boot-card,body.low-ui-effects .menu-card,body.low-ui-effects .settings-card{background-image:none!important}
 body.low-ui-effects .spinner{animation:none!important;border-top-color:var(--accent)}
 body.low-ui-effects .overlay{background:#101116f5}
