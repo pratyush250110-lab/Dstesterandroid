@@ -275,3 +275,31 @@ button{border:0;font:inherit;cursor:pointer;touch-action:none}
 .settings-actions #settingsDone{background:#d50925;color:white}
 .settings-footnote{font-size:9px;line-height:1.4;color:#7b808a;margin:10px 2px 0}
 @media(max-width:420px){.settings-card{padding:13px}.setting-group{padding:8px 10px}.setting-row{margin:6px 0}.settings-card header strong{font-size:15px}}
+
+/* Direct on-screen control editor: drag to reposition, two-finger pinch to resize. */
+body.arranging-controls{user-select:none;-webkit-user-select:none}
+body.arranging-controls .dpad,
+body.arranging-controls .face{
+  touch-action:none;
+  outline:2px dashed #ffe36b;
+  outline-offset:7px;
+  filter:drop-shadow(0 0 10px #ffdf5b99);
+  cursor:grab;
+  z-index:15;
+}
+body.arranging-controls .dpad button,
+body.arranging-controls .face button{pointer-events:none}
+body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8px;filter:drop-shadow(0 0 15px #ffffffcc)}
+#arrangeBar{
+  position:fixed;z-index:60;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+  max-width:calc(100vw - 20px);padding:9px 10px 9px 15px;
+  border:1px solid #ffffff55;border-radius:28px;
+  background:#171a22ed;color:#fff;box-shadow:0 8px 28px #0009;
+  backdrop-filter:blur(12px);white-space:nowrap;
+}
+#arrangeBar[hidden]{display:none!important}
+#arrangeBar span{font-size:clamp(8px,2vw,10px);font-weight:900;letter-spacing:.08em}
+#arrangeBar button{padding:10px 17px;border-radius:22px;background:#d50925;color:white;font-size:10px;font-weight:1000;letter-spacing:.1em}
+.arrange-button{width:100%;padding:14px 12px;border-radius:12px;background:linear-gradient(120deg,#f02c46,#bd001c);color:white;font-size:12px;font-weight:1000;letter-spacing:.1em;box-shadow:0 5px 16px #a0001b55}
+.settings-card .setting-group p{line-height:1.5}
