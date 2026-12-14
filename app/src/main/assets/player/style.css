@@ -90,41 +90,95 @@ button{border:0;font:inherit;cursor:pointer;touch-action:none}
 @media(max-width:390px){.console{grid-template-columns:78px minmax(155px,auto) 78px}.bezel{height:76dvh}.brand small{display:none}.shoulder{width:88%}.menu-grid button{min-height:58px;padding:7px}}
 
 
-/* Portrait play: rotate the complete DS body sideways, like the original
-   Nintendo DS portrait/book-style games. The two LCDs become side by side. */
+
+/* Portrait handheld: upright Game Boy-style body, screen above controls. */
 @media (orientation:portrait){
+  html,body{background:radial-gradient(ellipse at 50% 0%,#e9f0dc 0,#a8b99a 45%,#64765b 100%)}
   .console{
-    inset:auto;
-    top:50%;
-    left:50%;
-    width:100dvh;
-    height:100dvw;
-    transform:translate(-50%,-50%) rotate(90deg);
+    inset:0;
+    width:100vw;height:100dvh;
+    transform:none;
     opacity:1;
-    grid-template-columns:minmax(72px,1fr) minmax(0,82dvh) minmax(72px,1fr);
-    gap:clamp(4px,1vw,10px);
-    padding:clamp(5px,1.2vw,12px);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);
+    gap:0;
+    padding:clamp(8px,2.2vw,16px);
+    background:linear-gradient(145deg,#dce3d1,#aebca1 55%,#91a184);
+    border-radius:0;
   }
-  .middle{width:82dvh;height:100%;min-height:0}
+  .shell-highlight{inset:5px;border:2px solid #f4f6e9;border-radius:26px;box-shadow:inset 0 2px 5px #ffffff9c,0 0 0 1px #617052}
+  .middle{
+    grid-column:1/3;grid-row:1;
+    width:100%;height:100%;min-width:0;
+    justify-content:center;gap:2px;
+  }
+  .top-trim{height:clamp(10px,2.2dvh,17px);gap:12px}
+  .camera{width:6px;height:6px;border-color:#68745d}
+  .mic{background:#68745d}
+  .led{width:5px;height:5px;background:#7d8a70}
   .bezel{
-    width:100%;
-    height:auto;
-    max-height:78dvw;
-    max-width:100%;
-    aspect-ratio:8/3;
-    padding:clamp(5px,1vw,9px);
+    height:calc(100% - 35px);
+    width:auto;
+    max-height:100%;
+    max-width:min(88vw,48dvh);
+    aspect-ratio:2/3;
+    padding:clamp(6px,1.5vw,10px);
+    border-radius:13px;
+    background:linear-gradient(145deg,#56604f,#252c25 45%,#424b3d);
+    border:2px solid #626c5b;
+    box-shadow:inset 0 1px 2px #ffffff30,0 0 0 2px #53604b,0 7px 18px #26332166;
   }
-  .top-trim{height:clamp(9px,2.2dvw,18px)}
-  .screen-label,.screen-footer{height:clamp(10px,2.5dvw,18px);font-size:clamp(6px,.8dvw,9px)}
-  .brand{font-size:clamp(8px,1.4dvw,13px);margin-top:3px}
-  .brand b{width:14px;height:14px;font-size:8px}
-  .hinge{bottom:clamp(8px,2dvw,17px)}
-  .now-playing{font-size:clamp(6px,.9dvw,9px)}
-  .side{padding:clamp(3px,1dvw,10px) 1px}
-  .control-stack{height:76%;gap:clamp(4px,1.3dvw,12px)}
-  .dpad,.face{width:min(88%,clamp(80px,17dvw,145px))}
-  .shoulder{height:clamp(22px,5dvw,36px)}
-  .small{font-size:clamp(8px,1dvw,10px);padding:clamp(5px,1dvw,9px) clamp(8px,1.6dvw,15px)}
-  .home{width:clamp(30px,4.5dvw,42px);height:clamp(30px,4.5dvw,42px)}
+  .screen-label,.screen-footer{height:clamp(11px,2dvh,16px);font-size:clamp(6px,1.4vw,8px);color:#c7d1bb}
+  .bezel #game{border-color:#11170f}
+  .brand{margin-top:3px;color:#394532;text-shadow:0 1px #f4f6e9;font-size:clamp(9px,2vw,13px);letter-spacing:.18em}
+  .brand b{border-color:#46533e;width:15px;height:15px}
+  .brand small{color:#56634e}
+  .hinge{display:none}
+  .now-playing{bottom:1px;color:#46533e;font-size:clamp(7px,1.5vw,9px)}
+  .side{
+    grid-row:2;height:100%;width:100%;
+    padding:clamp(8px,2vw,16px) clamp(5px,2vw,14px);
+    justify-content:center;
+    gap:clamp(5px,1.5vh,12px);
+  }
+  .side.left{grid-column:1}
+  .side.right{grid-column:2}
+  .shoulder-row{display:none}
+  .control-stack{
+    width:100%;height:100%;
+    flex-direction:row;justify-content:space-evenly;align-items:center;
+    gap:4px;
+  }
+  .dpad,.face{width:min(44vw,clamp(105px,30vw,155px));flex:0 1 auto}
+  .dpad{gap:2px}
+  .dpad button{border-radius:7px;background:linear-gradient(145deg,#e7eddb,#a9b79b);color:#47543e;box-shadow:inset 0 1px 2px #fff,0 2px 0 #78866b;font-size:clamp(15px,4vw,24px)}
+  .face button{
+    background:radial-gradient(circle at 34% 25%,#e9eddf 0,#c4cfb7 48%,#899a7b 100%);
+    color:#46543d;box-shadow:inset 0 2px 2px #fff,0 3px 0 #78866b;
+    font-size:clamp(16px,4vw,25px);
+  }
+  .small{
+    padding:clamp(6px,1.5vh,10px) clamp(8px,2vw,14px);
+    background:linear-gradient(#e8eddf,#bdc9b1);color:#4b5942;
+    box-shadow:inset 0 1px #fff,0 2px 0 #829076;
+    font-size:clamp(7px,1.6vw,9px);
+  }
+  .bottom{flex-direction:column;gap:clamp(7px,1.5vh,12px)}
+  .home{
+    width:clamp(31px,9vw,43px);height:clamp(31px,9vw,43px);
+    background:linear-gradient(145deg,#7d8d6e,#46563d);
+    box-shadow:inset 0 1px #dfe8d4,0 3px 0 #36452e;
+    font-size:clamp(18px,5vw,24px);
+  }
+  .speaker{opacity:.65;gap:4px}
+  .speaker i{background:#59674e}
   .overlay:after{content:none}
+  .boot-card,.menu-card{max-height:92dvh}
+}
+@media (orientation:portrait) and (max-height:620px){
+  .console{grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);padding:5px}
+  .bezel{height:calc(100% - 28px)}
+  .side{padding:4px}
+  .dpad,.face{width:min(42vw,105px)}
 }
