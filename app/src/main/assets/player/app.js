@@ -139,6 +139,19 @@ document.querySelectorAll('[data-dir]').forEach(el => {
     el.classList.remove('down');
   }));
 });
+function applyScreenOrientation() {
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  sideBySide = portrait;
+  try {
+    if (ready()) {
+      emulator().changeSettingOption('desmume_screens_layout', portrait ? 'left/right' : 'top/bottom');
+      emulator().handleResize();
+    }
+  } catch (error) { console.warn('Could not update DS screen layout', error); }
+}
+window.addEventListener('orientationchange', () => setTimeout(applyScreenOrientation, 250));
+window.addEventListener('resize', () => setTimeout(applyScreenOrientation, 150));
+
 function flushGameSaves() {
   try {
     if (ready() && typeof emulator().gameManager.saveSaveFiles === 'function') {
@@ -235,7 +248,7 @@ async function startGame() {
   window.EJS_defaultOptions = {
     'virtual-gamepad': 'disabled',
     'menu-bar-button': 'hidden',
-    'desmume_screens_layout': 'top/bottom',
+    'desmume_screens_layout': window.matchMedia('(orientation: portrait)').matches ? 'left/right' : 'top/bottom',
     'desmume_pointer_type': 'touch'
   };
   window.EJS_Buttons = {
@@ -247,7 +260,7 @@ async function startGame() {
   window.EJS_onGameStart = () => {
     $('#loading').hidden = true;
     $('#nowPlaying').textContent = currentName;
-    setTimeout(() => { try { emulator().handleResize(); } catch (error) {} }, 250);
+    setTimeout(() => { applyScreenOrientation(); try { emulator().handleResize(); } catch (error) {} }, 250);
   };
   window.EJS_onSaveUpdate = () => {
     const status = $('#saveStatus');
