@@ -5,87 +5,77 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {dpadSize:100,dpadX:50,dpadY:50,faceSize:100,faceX:50,faceY:50,vibration:true,performance:true};
+const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){} }
 function applyControlPrefs(){
   const root=document.documentElement;
-  root.style.setProperty('--dpad-size',String(prefs.dpadSize/100));
-  root.style.setProperty('--dpad-x',((prefs.dpadX-50)*0.4)+'vw');
-  root.style.setProperty('--dpad-y',((prefs.dpadY-50)*0.4)+'vh');
-  root.style.setProperty('--face-size',String(prefs.faceSize/100));
-  root.style.setProperty('--face-x',((prefs.faceX-50)*0.4)+'vw');
-  root.style.setProperty('--face-y',((prefs.faceY-50)*0.4)+'vh');
+  document.body.dataset.controllerTheme=prefs.theme||'classic';
+  document.querySelectorAll('[data-control-edit]').forEach(el=>{
+    const id=el.dataset.controlEdit, item=prefs.controls?.[id]||{};
+    el.style.setProperty('--edit-x',(Number(item.x)||0)+'px');
+    el.style.setProperty('--edit-y',(Number(item.y)||0)+'px');
+    el.style.setProperty('--edit-scale',String(Math.max(.65,Math.min(1.5,(Number(item.size)||100)/100))));
+  });
 }
 function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
+  $('#controllerTheme').value=prefs.theme||'classic';
   applyControlPrefs();
 }
 let arranging=false;
-const gestureState={};
-function distanceBetween(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
-function controlKey(el){return el.classList.contains('dpad')?'dpad':'face';}
+const editGestures=new WeakMap();
+function controlEditData(el){return prefs.controls[el.dataset.controlEdit]||(prefs.controls[el.dataset.controlEdit]={x:0,y:0,size:100});}
 function setArrangeMode(enabled){
   arranging=enabled;
   document.body.classList.toggle('arranging-controls',enabled);
   $('#arrangeBar').hidden=!enabled;
-  if(enabled){$('#settings').hidden=true;toast('Drag controls to move · pinch to resize');}
+  if(enabled){$('#settings').hidden=true;toast('Tap and drag ANY button · pinch to resize');}
   else {savePrefs();applyControlPrefs();}
 }
 function attachDirectControlEditing(){
-  document.querySelectorAll('.dpad,.face').forEach(group=>{
-    const key=controlKey(group);
-    gestureState[key]={points:new Map(),start:null,pinchDistance:0,pinchSize:100};
-    group.addEventListener('pointerdown',event=>{
+  document.querySelectorAll('[data-control-edit]').forEach(el=>{
+    const state={points:new Map(),start:null,pinchDistance:0,pinchSize:100};
+    editGestures.set(el,state);
+    el.addEventListener('pointerdown',event=>{
       if(!arranging)return;
       event.preventDefault();event.stopImmediatePropagation();
-      group.setPointerCapture?.(event.pointerId);
-      const state=gestureState[key];
+      try{el.setPointerCapture(event.pointerId);}catch(e){}
       state.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
-      if(state.points.size===1){
-        state.start={x:event.clientX,y:event.clientY,baseX:prefs[key+'X'],baseY:prefs[key+'Y']};
-      }else if(state.points.size===2){
+      const item=controlEditData(el);
+      if(state.points.size===1)state.start={x:event.clientX,y:event.clientY,baseX:item.x,baseY:item.y};
+      else if(state.points.size===2){
         const pts=[...state.points.values()];
         state.pinchDistance=Math.max(1,distanceBetween(pts[0],pts[1]));
-        state.pinchSize=prefs[key+'Size'];
+        state.pinchSize=item.size;
       }
-      group.classList.add('being-arranged');
+      el.classList.add('being-arranged');
     },true);
-    group.addEventListener('pointermove',event=>{
-      if(!arranging)return;
-      const state=gestureState[key];
-      if(!state.points.has(event.pointerId))return;
+    el.addEventListener('pointermove',event=>{
+      if(!arranging||!state.points.has(event.pointerId))return;
       event.preventDefault();event.stopImmediatePropagation();
       state.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
-      const pts=[...state.points.values()];
-      if(pts.length>=2){
-        const ratio=distanceBetween(pts[0],pts[1])/state.pinchDistance;
-        prefs[key+'Size']=Math.max(70,Math.min(160,Math.round(state.pinchSize*ratio)));
-      }else if(state.start){
-        const point=pts[0];
-        prefs[key+'X']=Math.max(0,Math.min(100,Math.round(state.start.baseX+(point.x-state.start.x)/(window.innerWidth*.4)*100)));
-        prefs[key+'Y']=Math.max(0,Math.min(100,Math.round(state.start.baseY+(point.y-state.start.y)/(window.innerHeight*.4)*100)));
+      const pts=[...state.points.values()],item=controlEditData(el);
+      if(pts.length>=2&&state.pinchDistance){
+        item.size=Math.max(65,Math.min(150,Math.round(state.pinchSize*distanceBetween(pts[0],pts[1])/state.pinchDistance)));
+      }else if(state.start&&pts.length===1){
+        item.x=Math.round(state.start.baseX+pts[0].x-state.start.x);
+        item.y=Math.round(state.start.baseY+pts[0].y-state.start.y);
       }
-      applyControlPrefs();
-      savePrefs();
+      applyControlPrefs();savePrefs();
     },true);
-    const endGesture=event=>{
-      const state=gestureState[key];
+    const finish=event=>{
       if(!state.points.has(event.pointerId))return;
       state.points.delete(event.pointerId);
       if(state.points.size===1){
-        const [id,point]=[...state.points.entries()][0];
-        state.start={x:point.x,y:point.y,baseX:prefs[key+'X'],baseY:prefs[key+'Y']};
-        state.pinchDistance=0;
-      }else if(state.points.size===0){
-        state.start=null;
-        group.classList.remove('being-arranged');
-        savePrefs();
-      }
+        const [id,p]=[...state.points.entries()][0];
+        const item=controlEditData(el);
+        state.start={x:p.x,y:p.y,baseX:item.x,baseY:item.y};state.pinchDistance=0;
+      }else if(state.points.size===0){state.start=null;state.pinchDistance=0;el.classList.remove('being-arranged');savePrefs();}
       if(arranging){event.preventDefault();event.stopImmediatePropagation();}
     };
-    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>group.addEventListener(type,endGesture,true));
+    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,finish,true));
   });
 }
 function vibrate(){ if(prefs.vibration && navigator.vibrate){ try{navigator.vibrate(12);}catch(e){} } }
@@ -261,7 +251,8 @@ $('#arrangeControls').onclick=()=>setArrangeMode(true);
 $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
-$('#resetSettings').onclick=()=>{prefs={...DEFAULT_PREFS};savePrefs();applyControlPrefs();toast('Control layout reset');};
+$('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
+$('#resetSettings').onclick=()=>{prefs.controls={};prefs.theme='classic';savePrefs();syncSettingsUI();toast('All button positions and sizes reset');};
 
 $('#closeMenu').onclick = () => showMenu(false);
 $('#resume').onclick = () => showMenu(false);
@@ -372,6 +363,8 @@ async function startGame() {
   };
   document.body.append(script);
 }
+window.addEventListener('error',event=>{console.error('DS Tester error',event.error||event.message);try{toast('A screen error occurred. Return to the library and reopen the game.');}catch(e){}});
+window.addEventListener('unhandledrejection',event=>{console.error('DS Tester async error',event.reason);try{toast('A task failed safely. Your game library was not changed.');}catch(e){}});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushGameSaves();
   if (!ready()) return;
