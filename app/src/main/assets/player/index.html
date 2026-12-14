@@ -81,6 +81,18 @@
       <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
     <div class="setting-group"><h3>CONTROLLER THEME</h3><label class="setting-row"><span>Button appearance</span><select id="controllerTheme" class="theme-select"><option value="classic">Classic DS</option><option value="midnight">Midnight</option><option value="neon">Neon Arcade</option><option value="ocean">Ocean Blue</option><option value="mint">Mint Console</option></select></label></div>
+    <div class="setting-group appearance-group">
+      <h3>APP APPEARANCE</h3>
+      <label class="setting-row"><span>Interface theme</span><select id="uiTheme" class="theme-select">
+        <option value="dark">Dark</option><option value="amoled">AMOLED black</option><option value="light">Light</option><option value="nintendo">Nintendo classic</option><option value="glass">Liquid Glass</option>
+      </select></label>
+      <label class="setting-row color-row"><span>Accent color</span><input id="accentColor" type="color" value="#d80b24"></label>
+      <label class="setting-row color-row"><span>Controller button color</span><input id="buttonColor" type="color" value="#e7e8ed"></label>
+      <label class="setting-row"><span>Game shelf background</span><span class="background-actions"><label class="file-button" for="libraryBackground">Choose image</label><button type="button" id="clearLibraryBackground" class="mini-button">Clear</button></span></label>
+      <input id="libraryBackground" type="file" accept="image/*" hidden>
+      <small class="settings-note">Background images are resized and compressed before being saved on this device.</small>
+    </div>
+    <label class="toggle-row"><span><b>Low UI effects mode</b><small>Reduce blur, shadows, gradients and animations if menus feel laggy. Game emulation is unchanged.</small></span><input id="lowUiMode" type="checkbox"></label>
     <label class="toggle-row"><span><b>Button vibration</b><small>Short haptic tap when a control is pressed</small></span><input id="vibration" type="checkbox" checked></label>
     <label class="toggle-row"><span><b>Performance mode</b><small>Frame-skip preference for the next game launch</small></span><input id="performance" type="checkbox" checked></label>
     <div class="settings-actions"><button id="resetSettings">RESET LAYOUT</button><button id="settingsDone">DONE</button></div>
