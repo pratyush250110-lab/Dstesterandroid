@@ -370,3 +370,11 @@ body.low-ui-effects *,body.low-ui-effects *::before,body.low-ui-effects *::after
 body.low-ui-effects .boot-card,body.low-ui-effects .menu-card,body.low-ui-effects .settings-card{background-image:none!important}
 body.low-ui-effects .spinner{animation:none!important;border-top-color:var(--accent)}
 body.low-ui-effects .overlay{background:#101116f5}
+
+body[data-ui-theme="light"] #boot .boot-card,body[data-ui-theme="nintendo"] #boot .boot-card{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card h1,body[data-ui-theme="nintendo"] #boot .boot-card h1{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card p,body[data-ui-theme="nintendo"] #boot .boot-card p{color:#566276}
+body[data-ui-theme="light"] #boot .boot-card .library-heading h2,body[data-ui-theme="nintendo"] #boot .boot-card .library-heading h2{color:#26354a}
+body[data-ui-theme="light"] #boot .boot-card .game-info strong,body[data-ui-theme="nintendo"] #boot .boot-card .game-info strong{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card .game-card,body[data-ui-theme="nintendo"] #boot .boot-card .game-card{background:#ffffffb8;border-color:#cbd5e1}
+body[data-ui-theme="light"] #boot .boot-card .hint,body[data-ui-theme="nintendo"] #boot .boot-card .hint{color:#65758a!important}
