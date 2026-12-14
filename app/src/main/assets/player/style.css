@@ -88,3 +88,43 @@ button{border:0;font:inherit;cursor:pointer;touch-action:none}
 @media(max-height:420px){.console{padding:5px 9px}.bezel{height:80dvh}.top-trim{height:12px}.brand{margin-top:2px}.now-playing{bottom:-1px}.side{padding:3px 0}.control-stack{height:76%;gap:4px}.small{padding:6px 10px}.shoulder{height:25px}}
 @media(max-width:620px){.console{grid-template-columns:minmax(82px,1fr) minmax(165px,auto) minmax(82px,1fr);gap:3px;padding:5px}.middle{width:auto}.bezel{height:min(80dvh,540px)}.dpad,.face{width:min(94%,clamp(90px,18vw,135px))}.speaker{gap:3px}.speaker i{width:3px;height:3px}}
 @media(max-width:390px){.console{grid-template-columns:78px minmax(155px,auto) 78px}.bezel{height:76dvh}.brand small{display:none}.shoulder{width:88%}.menu-grid button{min-height:58px;padding:7px}}
+
+
+/* Portrait play: rotate the complete DS body sideways, like the original
+   Nintendo DS portrait/book-style games. The two LCDs become side by side. */
+@media (orientation:portrait){
+  .console{
+    inset:auto;
+    top:50%;
+    left:50%;
+    width:100dvh;
+    height:100dvw;
+    transform:translate(-50%,-50%) rotate(90deg);
+    opacity:1;
+    grid-template-columns:minmax(72px,1fr) minmax(0,82dvh) minmax(72px,1fr);
+    gap:clamp(4px,1vw,10px);
+    padding:clamp(5px,1.2vw,12px);
+  }
+  .middle{width:82dvh;height:100%;min-height:0}
+  .bezel{
+    width:100%;
+    height:auto;
+    max-height:78dvw;
+    max-width:100%;
+    aspect-ratio:8/3;
+    padding:clamp(5px,1vw,9px);
+  }
+  .top-trim{height:clamp(9px,2.2dvw,18px)}
+  .screen-label,.screen-footer{height:clamp(10px,2.5dvw,18px);font-size:clamp(6px,.8dvw,9px)}
+  .brand{font-size:clamp(8px,1.4dvw,13px);margin-top:3px}
+  .brand b{width:14px;height:14px;font-size:8px}
+  .hinge{bottom:clamp(8px,2dvw,17px)}
+  .now-playing{font-size:clamp(6px,.9dvw,9px)}
+  .side{padding:clamp(3px,1dvw,10px) 1px}
+  .control-stack{height:76%;gap:clamp(4px,1.3dvw,12px)}
+  .dpad,.face{width:min(88%,clamp(80px,17dvw,145px))}
+  .shoulder{height:clamp(22px,5dvw,36px)}
+  .small{font-size:clamp(8px,1dvw,10px);padding:clamp(5px,1dvw,9px) clamp(8px,1.6dvw,15px)}
+  .home{width:clamp(30px,4.5dvw,42px);height:clamp(30px,4.5dvw,42px)}
+  .overlay:after{content:none}
+}
