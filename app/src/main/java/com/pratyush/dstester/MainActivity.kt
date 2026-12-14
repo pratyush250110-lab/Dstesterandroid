@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val pickerRequest = 4102
     private lateinit var assetLoader: WebViewAssetLoader
+    private var rendererGone = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,10 +43,20 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
                 // A crashed WebView renderer must not take down the Android activity.
+                rendererGone = true
                 if (view != null) {
                     (view.parent as? android.view.ViewGroup)?.removeView(view)
                     view.destroy()
                 }
+                val fallback = android.widget.TextView(this@MainActivity).apply {
+                    text = "The game engine stopped unexpectedly. Close and reopen DS Tester."
+                    textSize = 16f
+                    setTextColor(android.graphics.Color.WHITE)
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(32, 32, 32, 32)
+                }
+                setContentView(fallback)
                 return true
             }
 
@@ -96,7 +107,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        if (::web.isInitialized) {
+        if (::web.isInitialized && !rendererGone) {
             // Ask EmulatorJS to flush battery-save data before Android backgrounds the app.
             try { web.evaluateJavascript("window.DSApp && window.DSApp.flushSaves()", null); web.onPause() } catch (_: Exception) {}
         }
@@ -105,7 +116,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::web.isInitialized) web.onResume()
+        if (::web.isInitialized && !rendererGone) web.onResume()
     }
 
     private fun hideSystemUi() {
@@ -124,7 +135,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::web.isInitialized) {
+        if (::web.isInitialized && !rendererGone) {
             try { web.evaluateJavascript("window.DSApp && window.DSApp.flushSaves()", null); web.destroy() } catch (_: Exception) {}
         }
         super.onDestroy()
