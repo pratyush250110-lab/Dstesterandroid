@@ -235,3 +235,43 @@ button{border:0;font:inherit;cursor:pointer;touch-action:none}
   .bezel{width:min(88vw,40dvh);max-height:calc(100% - 30px)}
   .dpad,.face{width:min(39vw,116px)}
 }
+
+/* Landscape mode: side-by-side DS screens use the full phone width. */
+@media (orientation:landscape) and (min-width:701px){
+  .console{grid-template-columns:minmax(92px,1fr) minmax(0,2.2fr) minmax(92px,1fr);gap:clamp(4px,1vw,14px);padding:clamp(6px,1.2vw,16px)}
+  .middle{width:min(52vw,900px);min-width:0}
+  .bezel{height:min(84dvh,39vw);width:auto;max-width:100%;aspect-ratio:4/3;padding:clamp(6px,1vw,10px)}
+  .screen-label,.screen-footer{height:clamp(12px,2.4vh,20px);font-size:clamp(7px,.9vw,10px)}
+  .side{padding:clamp(4px,1vh,12px) 2px}
+  .control-stack{height:78%;gap:clamp(5px,1.2vh,12px)}
+  .dpad,.face{width:min(90%,clamp(90px,13vw,150px))}
+  .brand{font-size:clamp(9px,1.25vw,15px)}
+}
+/* User-adjustable controller geometry. */
+.dpad{scale:var(--dpad-size,1);translate:var(--dpad-x,0) var(--dpad-y,0)}
+.face{scale:var(--face-size,1);translate:var(--face-x,0) var(--face-y,0)}
+.settings-card{
+  width:min(560px,96vw);max-height:94dvh;overflow:auto;
+  background:linear-gradient(145deg,#f9f9fb,#e4e5e9);color:#20232b;
+  border-radius:20px;padding:clamp(14px,2.5vw,22px);
+  border-top:5px solid var(--red);box-shadow:0 20px 60px #0009;
+}
+.settings-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.settings-card header strong{display:block;font-size:clamp(16px,3vw,20px);letter-spacing:.06em}
+.settings-card header button{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#dedfe4;color:#555;font-size:16px}
+.settings-note{font-size:11px;color:#727783;margin:4px 0 12px}
+.setting-group{padding:10px 12px;margin:9px 0;background:#eef0f3;border:1px solid #d8dbe1;border-radius:12px}
+.setting-group h3{font-size:10px;letter-spacing:.15em;color:#c4001d;margin:0 0 8px}
+.setting-row{display:block;margin:8px 0;color:#424752;font-size:11px;font-weight:800}
+.setting-row span{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.setting-row b{color:#c4001d;font-variant-numeric:tabular-nums}
+.setting-row input{width:100%;margin:0;accent-color:#d50925}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:8px 0;background:#eef0f3;border-radius:11px;color:#30343d}
+.toggle-row span{display:flex;flex-direction:column;gap:3px;font-size:11px}
+.toggle-row small{font-size:9px;color:#777d88;font-weight:500}
+.toggle-row input{width:20px;height:20px;accent-color:#d50925;flex:0 0 auto}
+.settings-actions{display:flex;gap:8px;margin-top:12px}
+.settings-actions button{flex:1;padding:12px 8px;border-radius:10px;background:#dedfe4;color:#4b505b;font-size:10px;font-weight:1000;letter-spacing:.08em}
+.settings-actions #settingsDone{background:#d50925;color:white}
+.settings-footnote{font-size:9px;line-height:1.4;color:#7b808a;margin:10px 2px 0}
+@media(max-width:420px){.settings-card{padding:13px}.setting-group{padding:8px 10px}.setting-row{margin:6px 0}.settings-card header strong{font-size:15px}}
