@@ -5,13 +5,23 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',controls:{}};
+const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',libraryBackground:'',lowUiMode:false,controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
-function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){} }
+function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
+function applyUiPrefs(){
+  const root=document.documentElement;
+  document.body.dataset.uiTheme=prefs.uiTheme||'dark';
+  document.body.classList.toggle('low-ui-effects',!!prefs.lowUiMode);
+  root.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(prefs.accentColor||'')?prefs.accentColor:'#d80b24');
+  root.style.setProperty('--custom-button',/^#[0-9a-f]{6}$/i.test(prefs.buttonColor||'')?prefs.buttonColor:'#e7e8ed');
+  const bg=prefs.libraryBackground||'';
+  root.style.setProperty('--library-bg-image',bg.startsWith('data:image/')?'url("'+bg+'")':'none');
+}
 function applyControlPrefs(){
   const root=document.documentElement;
   document.body.dataset.controllerTheme=prefs.theme||'classic';
+  applyUiPrefs();
   document.querySelectorAll('[data-control-edit]').forEach(el=>{
     const id=el.dataset.controlEdit, item=prefs.controls?.[id]||{};
     el.style.setProperty('--edit-x',(Number(item.x)||0)+'px');
@@ -23,6 +33,10 @@ function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
   $('#controllerTheme').value=prefs.theme||'classic';
+  $('#uiTheme').value=prefs.uiTheme||'dark';
+  $('#accentColor').value=prefs.accentColor||'#d80b24';
+  $('#buttonColor').value=prefs.buttonColor||'#e7e8ed';
+  $('#lowUiMode').checked=!!prefs.lowUiMode;
   applyControlPrefs();
 }
 let arranging=false;
@@ -253,7 +267,32 @@ $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
 $('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
-$('#resetSettings').onclick=()=>{prefs.controls={};prefs.theme='classic';savePrefs();syncSettingsUI();toast('All button positions and sizes reset');};
+$('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
+$('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
+$('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
+$('#lowUiMode').onchange=event=>{prefs.lowUiMode=event.target.checked;savePrefs();applyUiPrefs();toast(prefs.lowUiMode?'Low UI effects enabled':'Full UI effects enabled');};
+$('#libraryBackground').onchange=event=>{
+  const file=event.target.files&&event.target.files[0]; if(!file)return;
+  if(!file.type.startsWith('image/')){toast('Choose an image file');event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const image=new Image();
+    image.onload=()=>{
+      const scale=Math.min(1,1280/Math.max(image.width,image.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+      const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      try{prefs.libraryBackground=canvas.toDataURL('image/jpeg',0.68);savePrefs();applyUiPrefs();toast('Game shelf background updated');}
+      catch(error){toast('Image is too large to save. Try another image.');}
+    };
+    image.onerror=()=>toast('Could not read that image');
+    image.src=reader.result;
+  };
+  reader.onerror=()=>toast('Could not read that image');
+  reader.readAsDataURL(file);event.target.value='';
+};
+$('#clearLibraryBackground').onclick=()=>{prefs.libraryBackground='';savePrefs();applyUiPrefs();toast('Game shelf background cleared');};
+$('#resetSettings').onclick=()=>{prefs.controls={};prefs.theme='classic';savePrefs();syncSettingsUI();toast('Controller layout reset');};
 
 $('#closeMenu').onclick = () => showMenu(false);
 $('#resume').onclick = () => showMenu(false);
