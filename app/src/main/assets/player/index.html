@@ -3,56 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#e60012">
+<meta name="theme-color" content="#c90016">
 <title>DS Tester</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdn.emulatorjs.org/stable/data/emulator.css">
 </head>
 <body>
 <div id="console" class="console">
+  <div class="shell-highlight"></div>
   <aside class="side left">
-    <button class="shoulder" data-btn="10">L</button>
-    <div id="dpad" class="dpad">
-      <button data-dir="up">▲</button><button data-dir="left">◀</button>
-      <button data-dir="right">▶</button><button data-dir="down">▼</button>
+    <div class="shoulder-row"><button class="shoulder" data-btn="10">L</button></div>
+    <div class="control-stack">
+      <div class="dpad" aria-label="Directional pad">
+        <button data-dir="up" aria-label="Up">▲</button><button data-dir="left" aria-label="Left">◀</button>
+        <button data-dir="right" aria-label="Right">▶</button><button data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <button class="small" data-btn="2">SELECT</button>
     </div>
-    <button class="small" data-btn="2">SELECT</button>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
   </aside>
   <main class="middle">
-    <div class="led"></div>
-    <div class="bezel"><div id="game"></div></div>
-    <div class="brand">NINTENDO DS</div>
+    <div class="top-trim"><span class="camera"></span><span class="mic"></span><span class="led"></span></div>
+    <div class="bezel">
+      <div class="screen-label"><span>TOP SCREEN</span><span class="screen-dot"></span></div>
+      <div id="game"></div>
+      <div class="screen-footer"><span>TOUCH SCREEN</span><span id="saveStatus">AUTO-SAVE ON</span></div>
+    </div>
+    <div class="brand"><b>N</b> NINTENDO DS <small>DUAL SCREEN</small></div>
+    <div class="hinge"></div>
+    <div class="now-playing"><span class="playing-dot"></span><span id="nowPlaying">READY TO PLAY</span></div>
   </main>
   <aside class="side right">
-    <button class="shoulder" data-btn="11">R</button>
-    <div class="face">
-      <button data-btn="9" class="x">X</button><button data-btn="1" class="y">Y</button>
-      <button data-btn="8" class="a">A</button><button data-btn="0" class="b">B</button>
+    <div class="shoulder-row"><button class="shoulder" data-btn="11">R</button></div>
+    <div class="control-stack">
+      <div class="face" aria-label="Action buttons">
+        <button data-btn="9" class="x">X</button><button data-btn="1" class="y">Y</button>
+        <button data-btn="8" class="a">A</button><button data-btn="0" class="b">B</button>
+      </div>
+      <div class="bottom"><button class="small" data-btn="3">START</button><button id="home" class="home" aria-label="Home menu">⌂</button></div>
     </div>
-    <div class="bottom"><button class="small" data-btn="3">START</button><button id="home" class="home">⌂</button></div>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
   </aside>
 </div>
 <section id="boot" class="overlay">
   <div class="boot-card">
-    <div class="cartridge">DS</div>
-    <h1>DS TESTER</h1><p id="status">Import your games to begin</p>
-    <label class="import">＋ Import games<input id="romPicker" type="file" accept=".nds,.zip,.7z" multiple hidden></label>
-    <h2>MY LIBRARY</h2><div id="libraryList" class="library"><p class="empty">No games added yet.</p></div>
-    <p class="hint">Landscape mode · Import your own game files</p>
+    <div class="boot-top"><div class="cartridge">DS</div><div><span class="eyebrow">HANDHELD GAME PLAYER</span><h1>DS TESTER</h1><p id="status">Your games, all in one place.</p></div></div>
+    <label class="import"><span>＋</span> IMPORT GAMES<input id="romPicker" type="file" accept=".nds,.zip,.7z" multiple hidden></label>
+    <div class="library-heading"><h2>MY GAME SHELF</h2><span>LOCAL LIBRARY</span></div>
+    <div id="libraryList" class="library"><p class="empty">Your game shelf is empty. Import an .nds game to get started.</p></div>
+    <p class="hint">Landscape mode <span>•</span> Your imported games stay on this device</p>
   </div>
 </section>
 <section id="menu" class="overlay" hidden>
-  <div class="menu-card"><header>HOME MENU <button id="closeMenu">✕</button></header>
+  <div class="menu-card">
+    <header><div><span class="eyebrow">DS SYSTEM</span><strong>PAUSE MENU</strong></div><button id="closeMenu" aria-label="Close menu">✕</button></header>
     <div class="menu-grid">
-      <button id="resume">▶ Resume</button><button id="save">▣ Save state</button>
-      <button id="load">▤ Load state</button><button id="fast">⏩ Fast forward</button>
-      <button id="layout">▥ Screen layout</button><button id="restart">↻ Restart</button>
-      <button id="change">⏏ Change game</button><button id="libraryBtn">▦ Library</button>
+      <button id="resume" class="primary"><span>▶</span><b>Resume game</b><small>Back to playing</small></button>
+      <button id="save"><span>▣</span><b>Save state</b><small>Save this moment</small></button>
+      <button id="load"><span>↶</span><b>Load state</b><small>Continue a save state</small></button>
+      <button id="fast"><span>»</span><b>Fast forward</b><small>Speed up gameplay</small></button>
+      <button id="layout"><span>▥</span><b>Screen layout</b><small>Stacked / side-by-side</small></button>
+      <button id="restart"><span>⟳</span><b>Restart game</b><small>Start from the beginning</small></button>
+      <button id="change"><span>⇆</span><b>Change game</b><small>Choose another game</small></button>
+      <button id="libraryBtn"><span>▤</span><b>Game library</b><small>Open your game shelf</small></button>
     </div>
-    <label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="65"></label>
+    <label class="volume"><span>♫ VOLUME</span><input id="volume" type="range" min="0" max="100" value="65"><b>65%</b></label>
   </div>
 </section>
-<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">Starting emulator…</span></div>
+<div id="loading" class="loading" hidden><div class="spinner"></div><strong>POWERING ON</strong><span id="loadingText">Starting your game…</span></div>
 <div id="toast"></div>
 <script src="app.js"></script>
-</body></html>
+</body>
+</html>
