@@ -18,14 +18,75 @@ function applyControlPrefs(){
   root.style.setProperty('--face-y',((prefs.faceY-50)*0.4)+'vh');
 }
 function syncSettingsUI(){
-  ['dpadSize','dpadX','dpadY','faceSize','faceX','faceY'].forEach(id=>{
-    const el=$('#'+id); if(el) el.value=prefs[id];
-    const out=$('#'+id+'Value');
-    if(out) out.textContent=id.toLowerCase().includes('size')?prefs[id]+'%':String(Math.round((prefs[id]-50)*0.4));
-  });
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
   applyControlPrefs();
+}
+let arranging=false;
+const gestureState={};
+function distanceBetween(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function controlKey(el){return el.classList.contains('dpad')?'dpad':'face';}
+function setArrangeMode(enabled){
+  arranging=enabled;
+  document.body.classList.toggle('arranging-controls',enabled);
+  $('#arrangeBar').hidden=!enabled;
+  if(enabled){$('#settings').hidden=true;toast('Drag controls to move · pinch to resize');}
+  else {savePrefs();applyControlPrefs();}
+}
+function attachDirectControlEditing(){
+  document.querySelectorAll('.dpad,.face').forEach(group=>{
+    const key=controlKey(group);
+    gestureState[key]={points:new Map(),start:null,pinchDistance:0,pinchSize:100};
+    group.addEventListener('pointerdown',event=>{
+      if(!arranging)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      group.setPointerCapture?.(event.pointerId);
+      const state=gestureState[key];
+      state.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(state.points.size===1){
+        state.start={x:event.clientX,y:event.clientY,baseX:prefs[key+'X'],baseY:prefs[key+'Y']};
+      }else if(state.points.size===2){
+        const pts=[...state.points.values()];
+        state.pinchDistance=Math.max(1,distanceBetween(pts[0],pts[1]));
+        state.pinchSize=prefs[key+'Size'];
+      }
+      group.classList.add('being-arranged');
+    },true);
+    group.addEventListener('pointermove',event=>{
+      if(!arranging)return;
+      const state=gestureState[key];
+      if(!state.points.has(event.pointerId))return;
+      event.preventDefault();event.stopImmediatePropagation();
+      state.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      const pts=[...state.points.values()];
+      if(pts.length>=2){
+        const ratio=distanceBetween(pts[0],pts[1])/state.pinchDistance;
+        prefs[key+'Size']=Math.max(70,Math.min(160,Math.round(state.pinchSize*ratio)));
+      }else if(state.start){
+        const point=pts[0];
+        prefs[key+'X']=Math.max(0,Math.min(100,Math.round(state.start.baseX+(point.x-state.start.x)/(window.innerWidth*.4)*100)));
+        prefs[key+'Y']=Math.max(0,Math.min(100,Math.round(state.start.baseY+(point.y-state.start.y)/(window.innerHeight*.4)*100)));
+      }
+      applyControlPrefs();
+      savePrefs();
+    },true);
+    const endGesture=event=>{
+      const state=gestureState[key];
+      if(!state.points.has(event.pointerId))return;
+      state.points.delete(event.pointerId);
+      if(state.points.size===1){
+        const [id,point]=[...state.points.entries()][0];
+        state.start={x:point.x,y:point.y,baseX:prefs[key+'X'],baseY:prefs[key+'Y']};
+        state.pinchDistance=0;
+      }else if(state.points.size===0){
+        state.start=null;
+        group.classList.remove('being-arranged');
+        savePrefs();
+      }
+      if(arranging){event.preventDefault();event.stopImmediatePropagation();}
+    };
+    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>group.addEventListener(type,endGesture,true));
+  });
 }
 function vibrate(){ if(prefs.vibration && navigator.vibrate){ try{navigator.vibrate(12);}catch(e){} } }
 const emulator = () => window.EJS_emulator;
@@ -196,12 +257,12 @@ function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; }
 $('#openSettings').onclick=()=>{ $('#menu').hidden=true; $('#settings').hidden=false; syncSettingsUI(); };
 $('#settingsClose').onclick=closeSettings;
 $('#settingsDone').onclick=closeSettings;
-['dpadSize','dpadX','dpadY','faceSize','faceX','faceY'].forEach(id=>{
-  $('#'+id).addEventListener('input',event=>{prefs[id]=Number(event.target.value);savePrefs();syncSettingsUI();});
-});
+$('#arrangeControls').onclick=()=>setArrangeMode(true);
+$('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
-$('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance setting saved for the next game launch');};
-$('#resetSettings').onclick=()=>{prefs={...DEFAULT_PREFS};savePrefs();syncSettingsUI();toast('Controller settings reset');};
+$('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
+$('#resetSettings').onclick=()=>{prefs={...DEFAULT_PREFS};savePrefs();applyControlPrefs();toast('Control layout reset');};
+
 $('#closeMenu').onclick = () => showMenu(false);
 $('#resume').onclick = () => showMenu(false);
 $('#save').onclick = () => {
@@ -325,6 +386,7 @@ window.addEventListener('keydown', event => {
   }
 });
 syncSettingsUI();
+attachDirectControlEditing();
 refreshLibrary().then(async () => {
   let pending = null;
   try { pending = sessionStorage.getItem('dstester-next-game'); sessionStorage.removeItem('dstester-next-game'); } catch (error) {}
