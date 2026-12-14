@@ -5,6 +5,29 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
+const DEFAULT_PREFS = {dpadSize:100,dpadX:50,dpadY:50,faceSize:100,faceX:50,faceY:50,vibration:true,performance:true};
+let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
+function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){} }
+function applyControlPrefs(){
+  const root=document.documentElement;
+  root.style.setProperty('--dpad-size',String(prefs.dpadSize/100));
+  root.style.setProperty('--dpad-x',((prefs.dpadX-50)*0.4)+'vw');
+  root.style.setProperty('--dpad-y',((prefs.dpadY-50)*0.4)+'vh');
+  root.style.setProperty('--face-size',String(prefs.faceSize/100));
+  root.style.setProperty('--face-x',((prefs.faceX-50)*0.4)+'vw');
+  root.style.setProperty('--face-y',((prefs.faceY-50)*0.4)+'vh');
+}
+function syncSettingsUI(){
+  ['dpadSize','dpadX','dpadY','faceSize','faceX','faceY'].forEach(id=>{
+    const el=$('#'+id); if(el) el.value=prefs[id];
+    const out=$('#'+id+'Value');
+    if(out) out.textContent=id.toLowerCase().includes('size')?prefs[id]+'%':String(Math.round((prefs[id]-50)*0.4));
+  });
+  $('#vibration').checked=!!prefs.vibration;
+  $('#performance').checked=!!prefs.performance;
+  applyControlPrefs();
+}
+function vibrate(){ if(prefs.vibration && navigator.vibrate){ try{navigator.vibrate(12);}catch(e){} } }
 const emulator = () => window.EJS_emulator;
 const ready = () => !!(emulator() && emulator().started && emulator().gameManager);
 
@@ -119,6 +142,7 @@ document.querySelectorAll('[data-btn]').forEach(el => {
     event.preventDefault();
     if (el.setPointerCapture) el.setPointerCapture(event.pointerId);
     el.classList.add('down');
+    vibrate();
     input(n, true);
   };
   const off = () => { el.classList.remove('down'); input(n, false); };
@@ -132,6 +156,7 @@ document.querySelectorAll('[data-dir]').forEach(el => {
     event.preventDefault();
     if (el.setPointerCapture) el.setPointerCapture(event.pointerId);
     input(n, true);
+    vibrate();
     el.classList.add('down');
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, () => {
@@ -141,10 +166,10 @@ document.querySelectorAll('[data-dir]').forEach(el => {
 });
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
-  sideBySide = portrait;
+  sideBySide = !portrait;
   try {
     if (ready()) {
-      emulator().changeSettingOption('desmume_screens_layout', 'top/bottom');
+      emulator().changeSettingOption('desmume_screens_layout', portrait ? 'top/bottom' : 'left/right');
       emulator().handleResize();
     }
   } catch (error) { console.warn('Could not update DS screen layout', error); }
@@ -167,6 +192,16 @@ function showMenu(open) {
   if (open) flushGameSaves();
 }
 $('#home').onclick = () => showMenu(true);
+function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; }
+$('#openSettings').onclick=()=>{ $('#menu').hidden=true; $('#settings').hidden=false; syncSettingsUI(); };
+$('#settingsClose').onclick=closeSettings;
+$('#settingsDone').onclick=closeSettings;
+['dpadSize','dpadX','dpadY','faceSize','faceX','faceY'].forEach(id=>{
+  $('#'+id).addEventListener('input',event=>{prefs[id]=Number(event.target.value);savePrefs();syncSettingsUI();});
+});
+$('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
+$('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance setting saved for the next game launch');};
+$('#resetSettings').onclick=()=>{prefs={...DEFAULT_PREFS};savePrefs();syncSettingsUI();toast('Controller settings reset');};
 $('#closeMenu').onclick = () => showMenu(false);
 $('#resume').onclick = () => showMenu(false);
 $('#save').onclick = () => {
@@ -248,8 +283,11 @@ async function startGame() {
   window.EJS_defaultOptions = {
     'virtual-gamepad': 'disabled',
     'menu-bar-button': 'hidden',
-    'desmume_screens_layout': 'top/bottom',
-    'desmume_pointer_type': 'touch'
+    'desmume_screens_layout': window.matchMedia('(orientation: portrait)').matches ? 'top/bottom' : 'left/right',
+    'desmume_pointer_type': 'touch',
+    'desmume_frameskip': prefs.performance ? '1' : '0',
+    'desmume_advanced_timing': 'disabled',
+    'desmume_internal_resolution': '256x192'
   };
   window.EJS_Buttons = {
     playPause:false,restart:false,mute:false,settings:false,fullscreen:false,
@@ -286,6 +324,7 @@ window.addEventListener('keydown', event => {
     showMenu($('#menu').hidden);
   }
 });
+syncSettingsUI();
 refreshLibrary().then(async () => {
   let pending = null;
   try { pending = sessionStorage.getItem('dstester-next-game'); sessionStorage.removeItem('dstester-next-game'); } catch (error) {}
