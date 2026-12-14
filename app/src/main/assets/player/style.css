@@ -318,3 +318,8 @@ body[data-controller-theme="ocean"]{--red:#168bd2}
 body[data-controller-theme="ocean"] .dpad button,body[data-controller-theme="ocean"] .face button,body[data-controller-theme="ocean"] .small,body[data-controller-theme="ocean"] .shoulder,body[data-controller-theme="ocean"] .home{background:linear-gradient(145deg,#d7f3ff,#68b7dd);color:#124c70;box-shadow:inset 0 1px 2px #fff,0 3px 0 #347fa6}
 body[data-controller-theme="mint"]{--red:#249c79}
 body[data-controller-theme="mint"] .dpad button,body[data-controller-theme="mint"] .face button,body[data-controller-theme="mint"] .small,body[data-controller-theme="mint"] .shoulder,body[data-controller-theme="mint"] .home{background:linear-gradient(145deg,#e0fff1,#82c9aa);color:#205b45;box-shadow:inset 0 1px 2px #fff,0 3px 0 #559477}
+
+.update-notice{padding:11px 13px;border:1px solid #e3b74c66;border-left:4px solid #d59b16;border-radius:11px;background:#5b421b35;color:#f5e7c4}
+.update-notice b{display:block;font-size:10px;letter-spacing:.13em;color:#ffd46c;margin-bottom:5px}
+.update-notice p{font-size:10px;line-height:1.5;margin:0;color:#f2e7ce}
+body.arranging-controls .dpad,body.arranging-controls .face{outline:none;filter:none}
