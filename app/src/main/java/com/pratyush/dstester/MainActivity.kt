@@ -38,6 +38,7 @@ class MainActivity : Activity() {
         web.settings.allowFileAccess = true
         web.settings.allowContentAccess = true
         web.settings.mediaPlaybackRequiresUserGesture = false
+        web.settings.javaScriptCanOpenWindowsAutomatically = false
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?) =
                 request?.url?.let { assetLoader.shouldInterceptRequest(it) }
@@ -56,7 +57,8 @@ class MainActivity : Activity() {
                     putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
                         "application/octet-stream",
                         "application/x-nintendo-ds-rom",
-                        "application/zip"
+                        "application/zip",
+                        "application/x-7z-compressed"
                     ))
                     putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                 }
@@ -81,6 +83,20 @@ class MainActivity : Activity() {
         fileCallback = null
     }
 
+    override fun onPause() {
+        if (::web.isInitialized) {
+            // Ask EmulatorJS to flush battery-save data before Android backgrounds the app.
+            web.evaluateJavascript("window.DSApp && window.DSApp.flushSaves()", null)
+            web.onPause()
+        }
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::web.isInitialized) web.onResume()
+    }
+
     private fun hideSystemUi() {
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
@@ -97,7 +113,10 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::web.isInitialized) web.destroy()
+        if (::web.isInitialized) {
+            web.evaluateJavascript("window.DSApp && window.DSApp.flushSaves()", null)
+            web.destroy()
+        }
         super.onDestroy()
     }
 }
