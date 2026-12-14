@@ -73,23 +73,19 @@
 <section id="settings" class="overlay" hidden>
   <div class="settings-card">
     <header><div><span class="eyebrow">PERSONALIZE YOUR HANDHELD</span><strong>CONTROLLER SETTINGS</strong></div><button id="settingsClose" aria-label="Close settings">✕</button></header>
-    <p class="settings-note">Move and resize each control group. Changes are saved on this phone.</p>
-    <div class="setting-group"><h3>✥ D-PAD</h3>
-      <label class="setting-row"><span>Size <b id="dpadSizeValue">100%</b></span><input id="dpadSize" type="range" min="70" max="140" value="100"></label>
-      <label class="setting-row"><span>Horizontal position <b id="dpadXValue">0</b></span><input id="dpadX" type="range" min="0" max="100" value="50"></label>
-      <label class="setting-row"><span>Vertical position <b id="dpadYValue">0</b></span><input id="dpadY" type="range" min="0" max="100" value="50"></label>
-    </div>
-    <div class="setting-group"><h3>✥ ACTION BUTTONS</h3>
-      <label class="setting-row"><span>Size <b id="faceSizeValue">100%</b></span><input id="faceSize" type="range" min="70" max="140" value="100"></label>
-      <label class="setting-row"><span>Horizontal position <b id="faceXValue">0</b></span><input id="faceX" type="range" min="0" max="100" value="50"></label>
-      <label class="setting-row"><span>Vertical position <b id="faceYValue">0</b></span><input id="faceY" type="range" min="0" max="100" value="50"></label>
+    <p class="settings-note">Arrange your controls directly on the screen. Drag to move and pinch with two fingers to resize.</p>
+    <div class="setting-group">
+      <h3>TOUCH CUSTOMIZATION</h3>
+      <p class="settings-note">Use Arrange controls to move the D-pad and action buttons exactly where your thumbs feel comfortable. You can do this in portrait or landscape.</p>
+      <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
     <label class="toggle-row"><span><b>Button vibration</b><small>Short haptic tap when a control is pressed</small></span><input id="vibration" type="checkbox" checked></label>
-    <label class="toggle-row"><span><b>Performance mode</b><small>Skip one frame and reduce heavy timing work</small></span><input id="performance" type="checkbox" checked></label>
-    <div class="settings-actions"><button id="resetSettings">RESET CONTROLS</button><button id="settingsDone">DONE</button></div>
-    <p class="settings-footnote">Performance changes apply when the next game starts. Some games may look slightly less smooth in performance mode.</p>
+    <label class="toggle-row"><span><b>Performance mode</b><small>Frame-skip preference for the next game launch</small></span><input id="performance" type="checkbox" checked></label>
+    <div class="settings-actions"><button id="resetSettings">RESET LAYOUT</button><button id="settingsDone">DONE</button></div>
+    <p class="settings-footnote">During arrangement, drag a control group to move it. Pinch with two fingers on a group to resize it.</p>
   </div>
 </section>
+<div id="arrangeBar" hidden><span>DRAG TO MOVE · PINCH TO RESIZE</span><button id="arrangeDone">DONE</button></div>
 <div id="loading" class="loading" hidden><div class="spinner"></div><strong>POWERING ON</strong><span id="loadingText">Starting your game…</span></div>
 <div id="toast"></div>
 <script src="app.js"></script>
