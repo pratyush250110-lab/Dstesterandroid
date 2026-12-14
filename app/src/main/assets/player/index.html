@@ -62,12 +62,32 @@
       <button id="save"><span>▣</span><b>Save state</b><small>Save this moment</small></button>
       <button id="load"><span>↶</span><b>Load state</b><small>Continue a save state</small></button>
       <button id="fast"><span>»</span><b>Fast forward</b><small>Speed up gameplay</small></button>
-      <button id="layout"><span>▥</span><b>Screen layout</b><small>Stacked / side-by-side</small></button>
+      <button id="layout"><span>▥</span><b>Screen layout</b><small>Stacked / side-by-side</small></button><button id="openSettings"><span>⚙</span><b>Controller settings</b><small>Size, position & performance</small></button>
       <button id="restart"><span>⟳</span><b>Restart game</b><small>Start from the beginning</small></button>
       <button id="change"><span>⇆</span><b>Change game</b><small>Choose another game</small></button>
       <button id="libraryBtn"><span>▤</span><b>Game library</b><small>Open your game shelf</small></button>
     </div>
     <label class="volume"><span>♫ VOLUME</span><input id="volume" type="range" min="0" max="100" value="65"><b>65%</b></label>
+  </div>
+</section>
+<section id="settings" class="overlay" hidden>
+  <div class="settings-card">
+    <header><div><span class="eyebrow">PERSONALIZE YOUR HANDHELD</span><strong>CONTROLLER SETTINGS</strong></div><button id="settingsClose" aria-label="Close settings">✕</button></header>
+    <p class="settings-note">Move and resize each control group. Changes are saved on this phone.</p>
+    <div class="setting-group"><h3>✥ D-PAD</h3>
+      <label class="setting-row"><span>Size <b id="dpadSizeValue">100%</b></span><input id="dpadSize" type="range" min="70" max="140" value="100"></label>
+      <label class="setting-row"><span>Horizontal position <b id="dpadXValue">0</b></span><input id="dpadX" type="range" min="0" max="100" value="50"></label>
+      <label class="setting-row"><span>Vertical position <b id="dpadYValue">0</b></span><input id="dpadY" type="range" min="0" max="100" value="50"></label>
+    </div>
+    <div class="setting-group"><h3>✥ ACTION BUTTONS</h3>
+      <label class="setting-row"><span>Size <b id="faceSizeValue">100%</b></span><input id="faceSize" type="range" min="70" max="140" value="100"></label>
+      <label class="setting-row"><span>Horizontal position <b id="faceXValue">0</b></span><input id="faceX" type="range" min="0" max="100" value="50"></label>
+      <label class="setting-row"><span>Vertical position <b id="faceYValue">0</b></span><input id="faceY" type="range" min="0" max="100" value="50"></label>
+    </div>
+    <label class="toggle-row"><span><b>Button vibration</b><small>Short haptic tap when a control is pressed</small></span><input id="vibration" type="checkbox" checked></label>
+    <label class="toggle-row"><span><b>Performance mode</b><small>Skip one frame and reduce heavy timing work</small></span><input id="performance" type="checkbox" checked></label>
+    <div class="settings-actions"><button id="resetSettings">RESET CONTROLS</button><button id="settingsDone">DONE</button></div>
+    <p class="settings-footnote">Performance changes apply when the next game starts. Some games may look slightly less smooth in performance mode.</p>
   </div>
 </section>
 <div id="loading" class="loading" hidden><div class="spinner"></div><strong>POWERING ON</strong><span id="loadingText">Starting your game…</span></div>
