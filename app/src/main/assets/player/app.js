@@ -144,7 +144,7 @@ function applyScreenOrientation() {
   sideBySide = portrait;
   try {
     if (ready()) {
-      emulator().changeSettingOption('desmume_screens_layout', portrait ? 'left/right' : 'top/bottom');
+      emulator().changeSettingOption('desmume_screens_layout', 'top/bottom');
       emulator().handleResize();
     }
   } catch (error) { console.warn('Could not update DS screen layout', error); }
@@ -248,7 +248,7 @@ async function startGame() {
   window.EJS_defaultOptions = {
     'virtual-gamepad': 'disabled',
     'menu-bar-button': 'hidden',
-    'desmume_screens_layout': window.matchMedia('(orientation: portrait)').matches ? 'left/right' : 'top/bottom',
+    'desmume_screens_layout': 'top/bottom',
     'desmume_pointer_type': 'touch'
   };
   window.EJS_Buttons = {
