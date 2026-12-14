@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e60012">
+<title>DS Tester</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.emulatorjs.org/stable/data/emulator.css">
+</head>
+<body>
+<div id="console" class="console">
+  <aside class="side left">
+    <button class="shoulder" data-btn="10">L</button>
+    <div id="dpad" class="dpad">
+      <button data-dir="up">▲</button><button data-dir="left">◀</button>
+      <button data-dir="right">▶</button><button data-dir="down">▼</button>
+    </div>
+    <button class="small" data-btn="2">SELECT</button>
+  </aside>
+  <main class="middle">
+    <div class="led"></div>
+    <div class="bezel"><div id="game"></div></div>
+    <div class="brand">NINTENDO DS</div>
+  </main>
+  <aside class="side right">
+    <button class="shoulder" data-btn="11">R</button>
+    <div class="face">
+      <button data-btn="9" class="x">X</button><button data-btn="1" class="y">Y</button>
+      <button data-btn="8" class="a">A</button><button data-btn="0" class="b">B</button>
+    </div>
+    <div class="bottom"><button class="small" data-btn="3">START</button><button id="home" class="home">⌂</button></div>
+  </aside>
+</div>
+<section id="boot" class="overlay">
+  <div class="boot-card">
+    <div class="cartridge">DS</div>
+    <h1>DS TESTER</h1><p id="status">Import your games to begin</p>
+    <label class="import">＋ Import games<input id="romPicker" type="file" accept=".nds,.zip,.7z" multiple hidden></label>
+    <h2>MY LIBRARY</h2><div id="libraryList" class="library"><p class="empty">No games added yet.</p></div>
+    <p class="hint">Landscape mode · Import your own game files</p>
+  </div>
+</section>
+<section id="menu" class="overlay" hidden>
+  <div class="menu-card"><header>HOME MENU <button id="closeMenu">✕</button></header>
+    <div class="menu-grid">
+      <button id="resume">▶ Resume</button><button id="save">▣ Save state</button>
+      <button id="load">▤ Load state</button><button id="fast">⏩ Fast forward</button>
+      <button id="layout">▥ Screen layout</button><button id="restart">↻ Restart</button>
+      <button id="change">⏏ Change game</button><button id="libraryBtn">▦ Library</button>
+    </div>
+    <label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="65"></label>
+  </div>
+</section>
+<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">Starting emulator…</span></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body></html>
