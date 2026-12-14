@@ -7,6 +7,7 @@ let games = [], currentFile = null, currentName = '', currentId = '', romUrl = n
 let fast = false, sideBySide = false;
 const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
+if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){} }
 function applyControlPrefs(){
   const root=document.documentElement;
