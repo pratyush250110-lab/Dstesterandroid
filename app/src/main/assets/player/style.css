@@ -323,3 +323,50 @@ body[data-controller-theme="mint"] .dpad button,body[data-controller-theme="mint
 .update-notice b{display:block;font-size:10px;letter-spacing:.13em;color:#ffd46c;margin-bottom:5px}
 .update-notice p{font-size:10px;line-height:1.5;margin:0;color:#f2e7ce}
 body.arranging-controls .dpad,body.arranging-controls .face{outline:none;filter:none}
+
+
+/* User-selectable interface themes and personalization. */
+:root{--accent:#d80b24;--custom-button:#e7e8ed;--library-bg-image:none}
+body[data-ui-theme="dark"]{--ui-bg:#151821;--ui-panel:#242936;--ui-panel-2:#303747;--ui-text:#f4f6fb;--ui-muted:#aab2c1;--ui-line:#41495a}
+body[data-ui-theme="amoled"]{--ui-bg:#000;--ui-panel:#080808;--ui-panel-2:#111;--ui-text:#fff;--ui-muted:#aaa;--ui-line:#292929}
+body[data-ui-theme="light"]{--ui-bg:#edf0f5;--ui-panel:#fff;--ui-panel-2:#e5e9f0;--ui-text:#20232b;--ui-muted:#697282;--ui-line:#d4d9e2}
+body[data-ui-theme="nintendo"]{--ui-bg:#d9e4ef;--ui-panel:#f7f8fa;--ui-panel-2:#e7edf5;--ui-text:#192d46;--ui-muted:#65758a;--ui-line:#b9c8da;--accent:#d71935}
+body[data-ui-theme="glass"]{--ui-bg:#17202b;--ui-panel:#ffffff18;--ui-panel-2:#ffffff24;--ui-text:#f7fbff;--ui-muted:#c4d0dd;--ui-line:#ffffff35}
+body{background:radial-gradient(ellipse at 50% -25%,color-mix(in srgb,var(--accent) 60%,#fff),var(--ui-bg) 68%);color:var(--ui-text)}
+body[data-ui-theme="amoled"]{background:#000}
+body[data-ui-theme="light"],body[data-ui-theme="nintendo"]{background:radial-gradient(ellipse at 50% -25%,color-mix(in srgb,var(--accent) 18%,#fff),var(--ui-bg) 70%)}
+body[data-ui-theme="glass"]{background:radial-gradient(ellipse at 15% 0%,#5b8eb866,transparent 48%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--accent) 40%,transparent),transparent 55%),#101722}
+body[data-ui-theme="glass"] .boot-card,body[data-ui-theme="glass"] .menu-card,body[data-ui-theme="glass"] .settings-card{background:linear-gradient(145deg,#ffffff2b,#ffffff0d);border:1px solid #ffffff45;backdrop-filter:blur(24px) saturate(1.5);color:var(--ui-text)}
+body[data-ui-theme="glass"] .menu-grid button,body[data-ui-theme="glass"] .game-card{background:#ffffff17;border-color:#ffffff30;color:var(--ui-text)}
+body[data-ui-theme="glass"] .menu-grid button small,body[data-ui-theme="glass"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .menu-card,body[data-ui-theme="amoled"] .menu-card,body[data-ui-theme="dark"] .settings-card,body[data-ui-theme="amoled"] .settings-card{background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-line)}
+body[data-ui-theme="dark"] .menu-grid button,body[data-ui-theme="amoled"] .menu-grid button,body[data-ui-theme="dark"] .game-card,body[data-ui-theme="amoled"] .game-card{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body[data-ui-theme="dark"] .menu-grid button small,body[data-ui-theme="amoled"] .menu-grid button small,body[data-ui-theme="dark"] .game-info small,body[data-ui-theme="amoled"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .menu-card header .eyebrow,body[data-ui-theme="amoled"] .menu-card header .eyebrow{color:var(--accent)}
+body[data-ui-theme="light"] .menu-card,body[data-ui-theme="nintendo"] .menu-card,body[data-ui-theme="light"] .settings-card,body[data-ui-theme="nintendo"] .settings-card{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-line)}
+body[data-ui-theme="light"] .menu-grid button,body[data-ui-theme="nintendo"] .menu-grid button{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body[data-ui-theme="light"] .menu-grid button small,body[data-ui-theme="nintendo"] .menu-grid button small,body[data-ui-theme="light"] .game-info small,body[data-ui-theme="nintendo"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="nintendo"] .menu-card{border-top:5px solid var(--accent);border-radius:18px}
+body[data-ui-theme="nintendo"] .boot-card{border:3px solid #f4f7fb;box-shadow:0 14px 0 #9aafc6,0 25px 45px #142a4655}
+body .menu-card,body .settings-card,body .boot-card{transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+body .overlay:not([hidden]) .menu-card,body .overlay:not([hidden]) .settings-card,body .overlay:not([hidden]) .boot-card{animation:ui-enter .2s ease-out both}
+@keyframes ui-enter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.menu-card{border-top-color:var(--accent)}
+.menu-grid button.primary,.import,.arrange-button{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 85%,#fff),var(--accent));}
+.menu-grid button>span{color:var(--accent)}
+.volume input{accent-color:var(--accent)}
+.dpad button,.face button,.small,.shoulder,.home{background:var(--custom-button)!important}
+.color-row input[type=color]{width:44px;height:32px;padding:2px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-panel)}
+.background-actions{display:flex;align-items:center;gap:7px}
+.file-button,.mini-button{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border-radius:9px;background:var(--ui-panel-2);border:1px solid var(--ui-line);color:var(--ui-text);font-size:10px;font-weight:850}
+#boot .boot-card{background-image:linear-gradient(145deg,#171a22ed,#101116e8),var(--library-bg-image);background-size:cover;background-position:center}
+body[data-ui-theme="light"] #boot .boot-card,body[data-ui-theme="nintendo"] #boot .boot-card{background-image:linear-gradient(145deg,#ffffffed,#eef2f8e8),var(--library-bg-image);color:var(--ui-text)}
+body[data-ui-theme="glass"] #boot .boot-card{background-image:linear-gradient(145deg,#17202b99,#17202b88),var(--library-bg-image)}
+.settings-card .appearance-group{border-top:1px solid var(--ui-line);padding-top:10px}
+.settings-card .setting-row{color:var(--ui-text)}
+.settings-card .settings-note,body[data-ui-theme="dark"] .settings-note,body[data-ui-theme="amoled"] .settings-note{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .theme-select,body[data-ui-theme="amoled"] .theme-select{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body.low-ui-effects *,body.low-ui-effects *::before,body.low-ui-effects *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+body.low-ui-effects .boot-card,body.low-ui-effects .menu-card,body.low-ui-effects .settings-card{background-image:none!important}
+body.low-ui-effects .spinner{animation:none!important;border-top-color:var(--accent)}
+body.low-ui-effects .overlay{background:#101116f5}
