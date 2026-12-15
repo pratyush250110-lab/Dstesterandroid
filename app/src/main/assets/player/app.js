@@ -22,11 +22,12 @@ function applyUiPrefs(){
 }
 function updatePrismDockVisibility(){
   const dock=document.getElementById('prismDock');
-  if(dock) dock.hidden=!(prefs.prismUi && !document.getElementById('boot')?.hidden);
+  if(dock) dock.hidden=!(prefs.prismUi && !document.getElementById('boot')?.hidden && document.getElementById('menu')?.hidden && document.getElementById('settings')?.hidden);
 }
 function openPrismSettings(){
   $('#menu').hidden=true;
   $('#settings').hidden=false;
+  updatePrismDockVisibility();
   syncSettingsUI();
 }
 function activatePrismDock(action){
@@ -316,11 +317,12 @@ window.DSApp = { flushSaves: flushGameSaves };
 function showMenu(open) {
   if (!ready()) return;
   $('#menu').hidden = !open;
+  updatePrismDockVisibility();
   try { open ? emulator().pause(true) : emulator().play(true); } catch (error) {}
   if (open) flushGameSaves();
 }
 $('#home').onclick = () => showMenu(true);
-function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; }
+function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; updatePrismDockVisibility(); }
 $('#openSettings').onclick=openPrismSettings;
 $('#settingsClose').onclick=closeSettings;
 $('#settingsDone').onclick=closeSettings;
@@ -328,8 +330,7 @@ $('#arrangeControls').onclick=()=>setArrangeMode(true);
 $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
-$('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();
-initPrismDock();updatePrismDockVisibility();};
+$('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
 $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
 $('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
@@ -482,6 +483,7 @@ window.addEventListener('keydown', event => {
     showMenu($('#menu').hidden);
   }
 });
+initPrismDock();updatePrismDockVisibility();
 syncSettingsUI();
 attachDirectControlEditing();
 refreshLibrary().then(async () => {
