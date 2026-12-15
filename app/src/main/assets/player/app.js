@@ -5,7 +5,7 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {vibration:true,vibrationStrength:55,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
+const DEFAULT_PREFS = {vibration:true,vibrationStrength:55,performance:true,theme:'classic',controlType:'dpad',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
@@ -87,6 +87,11 @@ function applyControlPrefs(){
   const root=document.documentElement;
   document.body.dataset.controllerTheme=prefs.theme||'classic';
   applyUiPrefs();
+  const useJoystick=prefs.controlType==='joystick';
+  const dpadElement=document.querySelector('.dpad');
+  const joystickElement=document.getElementById('virtualJoystick');
+  if(dpadElement)dpadElement.hidden=useJoystick;
+  if(joystickElement)joystickElement.hidden=!useJoystick;
   document.querySelectorAll('[data-control-edit]').forEach(el=>{
     const id=el.dataset.controlEdit, item=prefs.controls?.[id]||{};
     el.style.setProperty('--edit-x',(Number(item.x)||0)+'px');
@@ -98,6 +103,7 @@ function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
   $('#controllerTheme').value=prefs.theme||'classic';
+  $('#movementControl').value=prefs.controlType||'dpad';
   $('#uiTheme').value=prefs.uiTheme||'dark';
   $('#accentColor').value=prefs.accentColor||'#d80b24';
   $('#buttonColor').value=prefs.buttonColor||'#e7e8ed';
@@ -376,6 +382,52 @@ if (dpad) {
     if (document.hidden) releaseAllDirections();
   });
 }
+
+// Virtual joystick sends the four DS directions, including diagonals.
+const joystick=document.getElementById('virtualJoystick');
+if(joystick){
+  const knob=document.getElementById('joystickKnob');
+  let joystickPointer=null, joystickDirections=new Set();
+  const updateJoystick=(x,y)=>{
+    const rect=joystick.getBoundingClientRect();
+    const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    const radius=Math.max(1,rect.width*.28);
+    let dx=(x-cx)/radius, dy=(y-cy)/radius;
+    const length=Math.hypot(dx,dy);
+    if(length>1){dx/=length;dy/=length;}
+    knob.style.left=(50+dx*28)+'%';
+    knob.style.top=(50+dy*28)+'%';
+    const next=new Set();
+    if(Math.hypot(dx,dy)>.22){
+      if(dx<-.38)next.add('left'); else if(dx>.38)next.add('right');
+      if(dy<-.38)next.add('up'); else if(dy>.38)next.add('down');
+    }
+    joystickDirections.forEach(dir=>{if(!next.has(dir))input(dirs[dir],false);});
+    next.forEach(dir=>{if(!joystickDirections.has(dir))input(dirs[dir],true);});
+    joystickDirections=next;
+  };
+  const resetJoystick=()=>{
+    joystickPointer=null;
+    joystickDirections.forEach(dir=>input(dirs[dir],false));
+    joystickDirections.clear();
+    knob.style.left='50%';knob.style.top='50%';
+  };
+  joystick.addEventListener('pointerdown',event=>{
+    if(joystickPointer!==null || (event.pointerType==='mouse'&&event.button!==0))return;
+    event.preventDefault();joystickPointer=event.pointerId;
+    try{joystick.setPointerCapture(event.pointerId);}catch(e){}
+    updateJoystick(event.clientX,event.clientY);vibrate();
+  });
+  joystick.addEventListener('pointermove',event=>{
+    if(event.pointerId!==joystickPointer)return;
+    event.preventDefault();updateJoystick(event.clientX,event.clientY);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>joystick.addEventListener(type,event=>{
+    if(event.pointerId===joystickPointer)resetJoystick();
+  }));
+  window.addEventListener('blur',resetJoystick);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetJoystick();});
+}
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   sideBySide = !portrait;
@@ -414,6 +466,7 @@ $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
 $('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
+$('#movementControl').onchange=event=>{prefs.controlType=event.target.value;savePrefs();applyControlPrefs();toast(prefs.controlType==='joystick'?'Virtual joystick enabled':'Classic D-pad enabled');};
 $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
 $('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
