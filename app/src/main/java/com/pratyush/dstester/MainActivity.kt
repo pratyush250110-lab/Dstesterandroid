@@ -12,6 +12,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.JavascriptInterface
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
@@ -32,6 +36,23 @@ class MainActivity : Activity() {
             .build()
 
         web = WebView(this)
+        web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun vibrate(strength: Int, durationMs: Int) {
+                try {
+                    val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
+                    if (!vibrator.hasVibrator()) return
+                    val amplitude = (strength.coerceIn(1, 100) * 255 / 100).coerceIn(1, 255)
+                    val duration = durationMs.coerceIn(8, 35).toLong()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        vibrator.vibrate(VibrationEffect.createOneShot(duration, amplitude))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        vibrator.vibrate(duration)
+                    }
+                } catch (_: Exception) { }
+            }
+        }, "DSHaptics")
         web.setBackgroundColor(android.graphics.Color.BLACK)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true

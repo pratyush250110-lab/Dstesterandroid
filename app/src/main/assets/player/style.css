@@ -3,7 +3,7 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% -25%,#ff6671 0,#d80b24 52%,#69000d 100%);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink);touch-action:none;user-select:none}
 button{border:0;font:inherit;cursor:pointer;touch-action:none}
 [hidden]{display:none!important}
-.console{position:fixed;inset:0;display:grid;grid-template-columns:minmax(100px,1fr) minmax(190px,auto) minmax(100px,1fr);align-items:center;gap:clamp(5px,1.3vw,22px);padding:clamp(7px,1.6vw,24px);overflow:hidden;background:linear-gradient(115deg,#ffffff0c,transparent 35%,#40000b22)}
+.console{position:fixed;inset:0;display:grid;grid-template-columns:minmax(100px,1fr) minmax(190px,auto) minmax(100px,1fr);align-items:center;gap:clamp(5px,1.3vw,22px);padding:clamp(7px,1.6vw,24px);overflow:hidden;background-color:var(--console-bg,#d80b24);background-image:linear-gradient(115deg,#ffffff0c,transparent 35%,#00000022)}
 .shell-highlight{position:absolute;inset:5px;border:1px solid #ffffff42;border-radius:30px;pointer-events:none;box-shadow:inset 0 1px #ffffff36}
 .side{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(5px,1.4vw,20px) 2px;position:relative;z-index:1}
 .shoulder-row{width:100%;display:flex;justify-content:center}
@@ -288,7 +288,7 @@ body.arranging-controls .face{
   z-index:15;
 }
 body.arranging-controls .dpad button,
-body.arranging-controls .face button{pointer-events:none}
+body.arranging-controls .face button{pointer-events:auto!important;touch-action:none!important}
 body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8px;filter:drop-shadow(0 0 15px #ffffffcc)}
 #arrangeBar{
   position:fixed;z-index:60;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
@@ -305,7 +305,7 @@ body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8p
 .settings-card .setting-group p{line-height:1.5}
 
 /* Independent per-button editor geometry. */
-[data-control-edit]{translate:var(--edit-x,0px) var(--edit-y,0px);scale:var(--edit-scale,1);transform-origin:center;touch-action:manipulation}
+[data-control-edit]{transform:translate(var(--edit-x,0px),var(--edit-y,0px)) scale(var(--edit-scale,1));transform-origin:center;touch-action:manipulation;will-change:transform}
 body.arranging-controls [data-control-edit]{touch-action:none!important;outline:2px dashed #ffe36b;outline-offset:4px;z-index:35;filter:drop-shadow(0 0 8px #ffdf5b99);cursor:grab}
 body.arranging-controls [data-control-edit].being-arranged{outline:3px solid white;outline-offset:5px;filter:drop-shadow(0 0 12px #ffffff)}
 body.arranging-controls [data-control-edit] *{pointer-events:none}
@@ -323,3 +323,178 @@ body[data-controller-theme="mint"] .dpad button,body[data-controller-theme="mint
 .update-notice b{display:block;font-size:10px;letter-spacing:.13em;color:#ffd46c;margin-bottom:5px}
 .update-notice p{font-size:10px;line-height:1.5;margin:0;color:#f2e7ce}
 body.arranging-controls .dpad,body.arranging-controls .face{outline:none;filter:none}
+
+
+/* User-selectable interface themes and personalization. */
+:root{--accent:#d80b24;--custom-button:#e7e8ed;--library-bg-image:none}
+body[data-ui-theme="dark"]{--ui-bg:#151821;--ui-panel:#242936;--ui-panel-2:#303747;--ui-text:#f4f6fb;--ui-muted:#aab2c1;--ui-line:#41495a}
+body[data-ui-theme="amoled"]{--ui-bg:#000;--ui-panel:#080808;--ui-panel-2:#111;--ui-text:#fff;--ui-muted:#aaa;--ui-line:#292929}
+body[data-ui-theme="light"]{--ui-bg:#edf0f5;--ui-panel:#fff;--ui-panel-2:#e5e9f0;--ui-text:#20232b;--ui-muted:#697282;--ui-line:#d4d9e2}
+body[data-ui-theme="nintendo"]{--ui-bg:#d9e4ef;--ui-panel:#f7f8fa;--ui-panel-2:#e7edf5;--ui-text:#192d46;--ui-muted:#65758a;--ui-line:#b9c8da;--accent:#d71935}
+body[data-ui-theme="glass"]{--ui-bg:#17202b;--ui-panel:#ffffff18;--ui-panel-2:#ffffff24;--ui-text:#f7fbff;--ui-muted:#c4d0dd;--ui-line:#ffffff35}
+body{background:radial-gradient(ellipse at 50% -25%,color-mix(in srgb,var(--accent) 60%,#fff),var(--ui-bg) 68%);color:var(--ui-text)}
+body[data-ui-theme="amoled"]{background:#000}
+body[data-ui-theme="light"],body[data-ui-theme="nintendo"]{background:radial-gradient(ellipse at 50% -25%,color-mix(in srgb,var(--accent) 18%,#fff),var(--ui-bg) 70%)}
+body[data-ui-theme="glass"]{background:radial-gradient(ellipse at 15% 0%,#5b8eb866,transparent 48%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--accent) 40%,transparent),transparent 55%),#101722}
+body[data-ui-theme="glass"] .boot-card,body[data-ui-theme="glass"] .menu-card,body[data-ui-theme="glass"] .settings-card{background:linear-gradient(145deg,#ffffff2b,#ffffff0d);border:1px solid #ffffff45;backdrop-filter:blur(24px) saturate(1.5);color:var(--ui-text)}
+body[data-ui-theme="glass"] .menu-grid button,body[data-ui-theme="glass"] .game-card{background:#ffffff17;border-color:#ffffff30;color:var(--ui-text)}
+body[data-ui-theme="glass"] .menu-grid button small,body[data-ui-theme="glass"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .menu-card,body[data-ui-theme="amoled"] .menu-card,body[data-ui-theme="dark"] .settings-card,body[data-ui-theme="amoled"] .settings-card{background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-line)}
+body[data-ui-theme="dark"] .menu-grid button,body[data-ui-theme="amoled"] .menu-grid button,body[data-ui-theme="dark"] .game-card,body[data-ui-theme="amoled"] .game-card{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body[data-ui-theme="dark"] .menu-grid button small,body[data-ui-theme="amoled"] .menu-grid button small,body[data-ui-theme="dark"] .game-info small,body[data-ui-theme="amoled"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .menu-card header .eyebrow,body[data-ui-theme="amoled"] .menu-card header .eyebrow{color:var(--accent)}
+body[data-ui-theme="light"] .menu-card,body[data-ui-theme="nintendo"] .menu-card,body[data-ui-theme="light"] .settings-card,body[data-ui-theme="nintendo"] .settings-card{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-line)}
+body[data-ui-theme="light"] .menu-grid button,body[data-ui-theme="nintendo"] .menu-grid button{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body[data-ui-theme="light"] .menu-grid button small,body[data-ui-theme="nintendo"] .menu-grid button small,body[data-ui-theme="light"] .game-info small,body[data-ui-theme="nintendo"] .game-info small{color:var(--ui-muted)}
+body[data-ui-theme="nintendo"] .menu-card{border-top:5px solid var(--accent);border-radius:18px}
+body[data-ui-theme="nintendo"] .boot-card{border:3px solid #f4f7fb;box-shadow:0 14px 0 #9aafc6,0 25px 45px #142a4655}
+body .menu-card,body .settings-card,body .boot-card{transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+body .overlay:not([hidden]) .menu-card,body .overlay:not([hidden]) .settings-card,body .overlay:not([hidden]) .boot-card{animation:ui-enter .2s ease-out both}
+@keyframes ui-enter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.menu-card{border-top-color:var(--accent)}
+.menu-grid button.primary,.import,.arrange-button{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 85%,#fff),var(--accent));}
+.menu-grid button>span{color:var(--accent)}
+.volume input{accent-color:var(--accent)}
+.dpad button,.face button,.small,.shoulder,.home{background:var(--custom-button)!important}
+.color-row input[type=color]{width:44px;height:32px;padding:2px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-panel)}
+.background-actions{display:flex;align-items:center;gap:7px}
+.file-button,.mini-button{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border-radius:9px;background:var(--ui-panel-2);border:1px solid var(--ui-line);color:var(--ui-text);font-size:10px;font-weight:850}
+#boot .boot-card{background-image:linear-gradient(145deg,#171a22ed,#101116e8),var(--library-bg-image);background-size:cover;background-position:center}
+body[data-ui-theme="light"] #boot .boot-card,body[data-ui-theme="nintendo"] #boot .boot-card{background-image:linear-gradient(145deg,#ffffffed,#eef2f8e8),var(--library-bg-image);color:var(--ui-text)}
+body[data-ui-theme="glass"] #boot .boot-card{background-image:linear-gradient(145deg,#17202b99,#17202b88),var(--library-bg-image)}
+.settings-card .appearance-group{border-top:1px solid var(--ui-line);padding-top:10px}
+.settings-card .setting-row{color:var(--ui-text)}
+.settings-card .settings-note,body[data-ui-theme="dark"] .settings-note,body[data-ui-theme="amoled"] .settings-note{color:var(--ui-muted)}
+body[data-ui-theme="dark"] .theme-select,body[data-ui-theme="amoled"] .theme-select{background:var(--ui-panel-2);border-color:var(--ui-line);color:var(--ui-text)}
+body.low-ui-effects .overlay,body.low-ui-effects .overlay *,body.low-ui-effects .overlay *::before,body.low-ui-effects .overlay *::after,body.low-ui-effects #arrangeBar,body.low-ui-effects #arrangeBar *,body.low-ui-effects #toast,body.low-ui-effects .console .side,body.low-ui-effects .console .side *,body.low-ui-effects .console .middle>.top-trim,body.low-ui-effects .console .middle>.brand,body.low-ui-effects .console .middle>.hinge,body.low-ui-effects .console .middle>.now-playing{animation:none!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+body.low-ui-effects .boot-card,body.low-ui-effects .menu-card,body.low-ui-effects .settings-card{background-image:none!important}
+body.low-ui-effects .spinner{animation:none!important;border-top-color:var(--accent)}
+body.low-ui-effects .overlay{background:#101116f5}
+
+body[data-ui-theme="light"] #boot .boot-card,body[data-ui-theme="nintendo"] #boot .boot-card{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card h1,body[data-ui-theme="nintendo"] #boot .boot-card h1{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card p,body[data-ui-theme="nintendo"] #boot .boot-card p{color:#566276}
+body[data-ui-theme="light"] #boot .boot-card .library-heading h2,body[data-ui-theme="nintendo"] #boot .boot-card .library-heading h2{color:#26354a}
+body[data-ui-theme="light"] #boot .boot-card .game-info strong,body[data-ui-theme="nintendo"] #boot .boot-card .game-info strong{color:#202b3a}
+body[data-ui-theme="light"] #boot .boot-card .game-card,body[data-ui-theme="nintendo"] #boot .boot-card .game-card{background:#ffffffb8;border-color:#cbd5e1}
+body[data-ui-theme="light"] #boot .boot-card .hint,body[data-ui-theme="nintendo"] #boot .boot-card .hint{color:#65758a!important}
+
+
+/* Prism UI beta: an optional glass treatment limited to app overlays.
+   No animated blur blobs; blur is deliberately capped for lower-end phones. */
+.beta-toggle{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.beta-tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:8px;background:linear-gradient(100deg,#7b61ff,#ed59c7);color:#fff;font-size:8px;font-style:normal;letter-spacing:.12em;vertical-align:2px}
+body.prism-ui{background:radial-gradient(ellipse at 12% 8%,#7b61ff55,transparent 38%),radial-gradient(ellipse at 88% 88%,#00c9d455,transparent 36%),radial-gradient(ellipse at 80% 12%,#ed59c744,transparent 34%),#080b18}
+body.prism-ui .overlay{background:linear-gradient(135deg,#070b18d9,#10152ad9);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2)}
+body.prism-ui .boot-card,body.prism-ui .menu-card,body.prism-ui .settings-card{
+  position:relative;overflow:hidden;border:1px solid #ffffff45;border-radius:28px;
+  background:linear-gradient(135deg,#ffffff26,#ffffff0b 42%,#ffffff12);
+  color:#f7f8ff;box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 1px #ffffff20,0 16px 42px #0007;
+}
+body.prism-ui .boot-card::before,body.prism-ui .menu-card::before,body.prism-ui .settings-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(125deg,#ffffff22,transparent 27%,transparent 70%,#79eaff18);
+}
+body.prism-ui .menu-grid button,body.prism-ui .game-card{
+  border:1px solid #ffffff35;border-radius:16px;background:linear-gradient(135deg,#ffffff24,#ffffff0b);
+  color:#fff;box-shadow:inset 0 1px #ffffff35,0 5px 15px #0002;
+}
+body.prism-ui .menu-grid button small,body.prism-ui .game-info small{color:#c4cce0}
+body.prism-ui .menu-grid button>span{background:#ffffff20;color:#a9dfff}
+body.prism-ui .menu-grid button.primary,body.prism-ui .import,body.prism-ui .arrange-button{
+  background:linear-gradient(110deg,#7866ff,#bd5de5 55%,#20bcd0);color:#fff;border:1px solid #ffffff55;
+  box-shadow:inset 0 1px #ffffff80,0 7px 20px #6859e955;
+}
+body.prism-ui .menu-card header .eyebrow,body.prism-ui .settings-card .eyebrow{color:#a8dfff}
+body.prism-ui .menu-card header button{background:#ffffff20;color:#fff;border:1px solid #ffffff30}
+body.prism-ui .volume,body.prism-ui .settings-card .setting-row{color:#f5f7ff}
+body.prism-ui .settings-card .settings-note,body.prism-ui .settings-footnote{color:#c4cce0}
+body.prism-ui .theme-select{background:#171b30;color:#fff;border-color:#ffffff35}
+body.prism-ui .file-button,body.prism-ui .mini-button{background:#ffffff18;color:#fff;border-color:#ffffff35}
+body.prism-ui #boot .boot-card{background-image:linear-gradient(135deg,#11172bd9,#101329d9),var(--library-bg-image)}
+body.prism-ui .update-notice{background:#4a3d2466;border-color:#f4cf7655}
+body.prism-ui .empty{border-color:#ffffff45;color:#d9e1f4!important}
+body.prism-ui #arrangeBar{background:#141a30eF;border-color:#ffffff45;box-shadow:inset 0 1px #ffffff35,0 8px 25px #0007}
+body.prism-ui #toast{background:#171d34ed;border-color:#ffffff45;box-shadow:0 8px 24px #0006}
+body.prism-ui .menu-card,body.prism-ui .settings-card,body.prism-ui .boot-card{isolation:isolate}
+body.prism-ui.low-ui-effects,body.prism-ui.low-ui-effects .overlay{background:#0b1020}
+body.prism-ui.low-ui-effects .boot-card,body.prism-ui.low-ui-effects .menu-card,body.prism-ui.low-ui-effects .settings-card{
+  background:#151b2c;border-color:#46516d;box-shadow:none
+}
+body.prism-ui.low-ui-effects .overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-reduced-motion:reduce){
+  body.prism-ui *,body.prism-ui *::before,body.prism-ui *::after{animation:none!important;transition:none!important}
+}
+
+
+/* Prism dock beta: the reference's floating five-item glass dock and elastic lens.
+   Kept on the game-library screen only; no animated background blobs or heavy page effects. */
+.prism-dock[hidden]{display:none!important}
+.prism-dock{
+  position:fixed;z-index:30;left:50%;bottom:max(14px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:min(360px,calc(100vw - 36px));height:66px;
+  display:flex;align-items:stretch;padding:6px;border-radius:38px;gap:0;
+  color:#fff;background:linear-gradient(135deg,#ffffff30,#ffffff0a 48%,#ffffff20);
+  border:1px solid #ffffff65;
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  box-shadow:inset 0 1px 1px #ffffffa0,inset 0 -1px 1px #ffffff30,0 12px 32px #0007;
+  touch-action:none;overflow:hidden
+}
+.prism-dock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(90px 42px at calc(10% + var(--dock-x,0)*80%) 0,#ffffff65,transparent 72%),
+ radial-gradient(110px 32px at calc(90% - var(--dock-x,0)*80%) 100%,#8beeff55,transparent 72%)}
+.prism-dock button{position:relative;z-index:2;flex:1;min-width:0;display:grid;place-items:center;background:transparent;color:#fff;border-radius:30px;padding:0}
+.prism-dock button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.3,1.6,.5,1);will-change:transform}
+.prism-lens{position:absolute;z-index:1;left:6px;top:6px;bottom:6px;border-radius:32px;pointer-events:none;
+ background:linear-gradient(180deg,#ffffff5c,#ffffff13 48%,#ffffff35);
+ border:1px solid #ffffff72;
+ box-shadow:inset 0 2px 2px #ffffffd0,inset 0 -2px 3px #ffffff70,inset 7px 0 10px -5px #5ef2ffcc,inset -7px 0 10px -5px #ff6ad5cc,0 5px 16px #0004;
+ transition:transform .24s cubic-bezier(.3,1.6,.5,1),width .2s ease,background .2s ease}
+.prism-lens::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:30px;background:linear-gradient(#ffffffb0,#fff0)}
+.prism-lens::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,#ffffff90 48%,transparent 53%,#ffffff40 58%,transparent 63%);transform:translateX(8%)}
+.prism-lens.moving{transform:scale(1.04,1.12);background:linear-gradient(180deg,#ffffff38,#ffffff08 50%,#ffffff22)}
+body.prism-ui.low-ui-effects .prism-dock{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px #ffffff70,0 5px 14px #0005;background:#20263a}
+body.prism-ui.low-ui-effects .prism-lens{transition:none;box-shadow:inset 0 1px #ffffff70;border-color:#ffffff55}
+@media(prefers-reduced-motion:reduce){.prism-dock *{transition:none!important}}
+@media(max-height:520px){.prism-dock{height:54px;bottom:8px}.prism-dock button svg{width:22px;height:22px}}
+
+
+/* DS Tester mark: use the supplied twin-screen symbol as the app's visible logo. */
+.cartridge.app-logo{width:58px;height:58px;flex:0 0 58px;padding:3px;border:0;border-radius:13px;background:#fff;box-shadow:0 7px 18px #0007;overflow:hidden}
+.cartridge.app-logo svg{display:block;width:100%;height:100%}
+/* Remove the extra branding/status captions beneath the DS display. */
+.middle>.brand,.middle>.now-playing{display:none!important}
+/* Prism's glass treatment also applies to the handheld's physical controls. */
+body.prism-ui .console .side .dpad button,
+body.prism-ui .console .side .face button,
+body.prism-ui .console .side .small,
+body.prism-ui .console .side .shoulder,
+body.prism-ui .console .side .home{
+  background:linear-gradient(145deg,#ffffffa8,#ffffff28 48%,#9bdfff35)!important;
+  color:#f8fbff!important;
+  border:1px solid #ffffff85;
+  -webkit-backdrop-filter:blur(9px) saturate(165%);
+  backdrop-filter:blur(9px) saturate(165%);
+  box-shadow:inset 0 1px 2px #ffffffc9,inset 0 -2px 4px #ffffff30,0 5px 14px #0005,0 0 12px #8b78ff28;
+  text-shadow:0 1px 3px #10152a88;
+}
+body.prism-ui .console .side .dpad button,
+body.prism-ui .console .side .face button{outline:1px solid #ffffff30;outline-offset:-3px}
+body.prism-ui .console .side .shoulder,
+body.prism-ui .console .side .small{letter-spacing:.08em}
+body.prism-ui .bezel{
+  border-color:#ffffff70;
+  box-shadow:inset 0 1px 3px #ffffff45,0 0 0 3px #ffffff15,0 13px 32px #0008;
+}
+body.prism-ui.low-ui-effects .console .side button{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 1px #ffffff70,0 2px 5px #0005;
+}
+
+/* Arrange-mode touch editor: allow each face key and each D-pad arrow to receive multi-touch. */
+body.arranging-controls,body.arranging-controls *{ -webkit-user-select:none;user-select:none }
+body.arranging-controls [data-control-edit]{pointer-events:auto!important;touch-action:none!important}
+body.arranging-controls [data-control-edit].being-arranged{z-index:80!important;transform:translate(var(--edit-x,0px),var(--edit-y,0px)) scale(var(--edit-scale,1));}
+.vibration-strength{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.vibration-strength>span{display:flex;justify-content:space-between;align-items:center}
+.vibration-strength input{width:100%;accent-color:var(--accent)}
