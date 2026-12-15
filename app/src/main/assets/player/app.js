@@ -565,7 +565,10 @@ async function startGame() {
   window.EJS_gameName = currentName;
   window.EJS_gameID = stableNumericId(currentId);
   window.EJS_startOnLoaded = true;
-  window.EJS_threads = false;
+  // Use parallel WebAssembly emulation only when Android WebView confirms
+  // cross-origin isolation; otherwise safely fall back to the single-thread core.
+  window.EJS_threads = window.crossOriginIsolated === true &&
+    typeof SharedArrayBuffer !== 'undefined';
   window.EJS_volume = Number($('#volume').value) / 100;
   window.EJS_color = '#e60012';
   window.EJS_noAutoFocus = true;
@@ -580,7 +583,8 @@ async function startGame() {
     'menu-bar-button': 'hidden',
     'desmume_screens_layout': window.matchMedia('(orientation: portrait)').matches ? 'top/bottom' : 'left/right',
     'desmume_pointer_type': 'touch',
-    'desmume_frameskip': prefs.performance ? '1' : '0',
+    // A little extra frame skipping trades some smoothness for emulation speed.
+    'desmume_frameskip': prefs.performance ? '2' : '0',
     'desmume_advanced_timing': 'disabled',
     'desmume_internal_resolution': '256x192'
   };
