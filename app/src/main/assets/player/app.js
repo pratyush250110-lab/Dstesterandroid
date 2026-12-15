@@ -295,47 +295,86 @@ document.querySelectorAll('[data-btn]').forEach(el => {
 const dirs = { up: 4, down: 5, left: 6, right: 7 };
 const dpad = document.querySelector('.dpad');
 if (dpad) {
-  const activeDirections = new Map();
+  // Track the pointer independently of its current direction. The empty centre
+  // of the cross must not cancel a finger that is sliding between arrow buttons.
+  const activePointers = new Map(); // pointerId -> direction name | null
+  const heldCounts = new Map();
+  dpad.style.touchAction = 'none';
+
   const directionAt = (x, y) => {
     const target = document.elementFromPoint(x, y);
     const arrow = target?.closest?.('[data-dir]');
-    return arrow && dpad.contains(arrow) ? arrow : null;
+    return arrow && dpad.contains(arrow) ? arrow.dataset.dir : null;
   };
+  const arrowFor = direction => dpad.querySelector('[data-dir="' + direction + '"]');
   const changeDirection = (pointerId, next) => {
-    const previous = activeDirections.get(pointerId);
+    const previous = activePointers.get(pointerId);
     if (previous === next) return;
+
     if (previous) {
-      input(dirs[previous.dataset.dir], false);
-      previous.classList.remove('down');
+      const remaining = (heldCounts.get(previous) || 1) - 1;
+      if (remaining <= 0) {
+        heldCounts.delete(previous);
+        input(dirs[previous], false);
+        arrowFor(previous)?.classList.remove('down');
+      } else {
+        heldCounts.set(previous, remaining);
+      }
     }
+
+    // Keep the pointer in the map even when it is temporarily between arrows.
+    activePointers.set(pointerId, next || null);
     if (next) {
-      activeDirections.set(pointerId, next);
-      input(dirs[next.dataset.dir], true);
-      next.classList.add('down');
-    } else {
-      activeDirections.delete(pointerId);
+      const count = heldCounts.get(next) || 0;
+      if (count === 0) input(dirs[next], true);
+      heldCounts.set(next, count + 1);
+      arrowFor(next)?.classList.add('down');
     }
   };
   dpad.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    const arrow = directionAt(event.clientX, event.clientY);
-    if (!arrow) return;
+    const direction = directionAt(event.clientX, event.clientY);
+    if (!direction) return;
     event.preventDefault();
+    activePointers.set(event.pointerId, null);
     try { dpad.setPointerCapture(event.pointerId); } catch (e) {}
-    changeDirection(event.pointerId, arrow);
+    changeDirection(event.pointerId, direction);
     vibrate();
   });
   dpad.addEventListener('pointermove', event => {
-    if (!activeDirections.has(event.pointerId)) return;
+    if (!activePointers.has(event.pointerId)) return;
     event.preventDefault();
-    // Keep the same finger down and transfer the held direction as it crosses arrows.
-    changeDirection(event.pointerId, directionAt(event.clientX, event.clientY));
+    const rect = dpad.getBoundingClientRect();
+    const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+      event.clientY >= rect.top && event.clientY <= rect.bottom;
+    const direction = directionAt(event.clientX, event.clientY);
+    if (direction) {
+      changeDirection(event.pointerId, direction);
+    } else if (!inside) {
+      // Release outside the D-pad, but keep tracking so re-entry works.
+      changeDirection(event.pointerId, null);
+    }
+    // Inside the empty centre: retain the last direction until another arrow
+    // is reached. This is what makes a continuous UP -> DOWN slide possible.
   });
   const endDirection = event => {
-    if (!activeDirections.has(event.pointerId)) return;
+    if (!activePointers.has(event.pointerId)) return;
     changeDirection(event.pointerId, null);
+    activePointers.delete(event.pointerId);
   };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => dpad.addEventListener(type, endDirection));
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
+    dpad.addEventListener(type, endDirection)
+  );
+  const releaseAllDirections = () => {
+    for (const pointerId of activePointers.keys()) {
+      changeDirection(pointerId, null);
+    }
+    activePointers.clear();
+  };
+  window.addEventListener('blur', releaseAllDirections);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAllDirections();
+  });
 }
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
