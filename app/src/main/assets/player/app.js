@@ -5,7 +5,7 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',libraryBackground:'',lowUiMode:false,controls:{}};
+const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
@@ -13,6 +13,7 @@ function applyUiPrefs(){
   const root=document.documentElement;
   document.body.dataset.uiTheme=prefs.uiTheme||'dark';
   document.body.classList.toggle('low-ui-effects',!!prefs.lowUiMode);
+  document.body.classList.toggle('prism-ui',!!prefs.prismUi);
   root.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(prefs.accentColor||'')?prefs.accentColor:'#d80b24');
   root.style.setProperty('--custom-button',/^#[0-9a-f]{6}$/i.test(prefs.buttonColor||'')?prefs.buttonColor:'#e7e8ed');
   const bg=prefs.libraryBackground||'';
@@ -37,6 +38,7 @@ function syncSettingsUI(){
   $('#accentColor').value=prefs.accentColor||'#d80b24';
   $('#buttonColor').value=prefs.buttonColor||'#e7e8ed';
   $('#lowUiMode').checked=!!prefs.lowUiMode;
+  $('#prismUi').checked=!!prefs.prismUi;
   applyControlPrefs();
 }
 let arranging=false;
@@ -271,6 +273,7 @@ $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();appl
 $('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#lowUiMode').onchange=event=>{prefs.lowUiMode=event.target.checked;savePrefs();applyUiPrefs();toast(prefs.lowUiMode?'Low UI effects enabled':'Full UI effects enabled');};
+$('#prismUi').onchange=event=>{prefs.prismUi=event.target.checked;savePrefs();applyUiPrefs();toast(prefs.prismUi?'Prism UI beta enabled':'Prism UI beta disabled');};
 $('#libraryBackground').onchange=event=>{
   const file=event.target.files&&event.target.files[0]; if(!file)return;
   if(!file.type.startsWith('image/')){toast('Choose an image file');event.target.value='';return;}
