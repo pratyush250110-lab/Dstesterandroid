@@ -202,20 +202,76 @@ document.querySelectorAll('[data-btn]').forEach(el => {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, off));
 });
 const dirs = { up: 4, down: 5, left: 6, right: 7 };
-document.querySelectorAll('[data-dir]').forEach(el => {
-  const n = dirs[el.dataset.dir];
-  el.addEventListener('pointerdown', event => {
-    event.preventDefault();
-    if (el.setPointerCapture) el.setPointerCapture(event.pointerId);
-    input(n, true);
+const directionButtons = [...document.querySelectorAll('[data-dir]')];
+const pointerDirections = new Map();
+const directionHolds = new Map();
+
+function holdDirection(name) {
+  if (!name) return;
+  const count = directionHolds.get(name) || 0;
+  directionHolds.set(name, count + 1);
+  if (count === 0) {
+    input(dirs[name], true);
+    directionButtons.find(button => button.dataset.dir === name)?.classList.add('down');
     vibrate();
-    el.classList.add('down');
+  }
+}
+function releaseDirection(name) {
+  if (!name) return;
+  const count = directionHolds.get(name) || 0;
+  if (count <= 1) {
+    directionHolds.delete(name);
+    input(dirs[name], false);
+    directionButtons.find(button => button.dataset.dir === name)?.classList.remove('down');
+  } else {
+    directionHolds.set(name, count - 1);
+  }
+}
+function movePointerDirection(pointerId, nextName) {
+  const state = pointerDirections.get(pointerId);
+  if (!state || state.name === nextName) return;
+  releaseDirection(state.name);
+  state.name = nextName || null;
+  holdDirection(state.name);
+}
+function finishDirectionPointer(pointerId) {
+  const state = pointerDirections.get(pointerId);
+  if (!state) return;
+  releaseDirection(state.name);
+  pointerDirections.delete(pointerId);
+}
+directionButtons.forEach(el => {
+  el.addEventListener('pointerdown', event => {
+    if (arranging || event.button !== 0) return;
+    event.preventDefault();
+    if (pointerDirections.has(event.pointerId)) finishDirectionPointer(event.pointerId);
+    pointerDirections.set(event.pointerId, { name: null, origin: el.closest('.dpad') || el.parentElement });
+    movePointerDirection(event.pointerId, el.dataset.dir);
   });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, () => {
-    input(n, false);
-    el.classList.remove('down');
-  }));
 });
+document.addEventListener('pointermove', event => {
+  const state = pointerDirections.get(event.pointerId);
+  if (!state || arranging) return;
+  event.preventDefault();
+  const hit = document.elementFromPoint(event.clientX, event.clientY);
+  const button = hit?.closest?.('[data-dir]');
+  if (button && directionButtons.includes(button)) {
+    movePointerDirection(event.pointerId, button.dataset.dir);
+    return;
+  }
+  const bounds = state.origin?.getBoundingClientRect();
+  if (bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+    movePointerDirection(event.pointerId, null);
+  }
+}, { passive: false });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
+  document.addEventListener(type, event => finishDirectionPointer(event.pointerId));
+});
+function releaseAllDirectionPointers() {
+  [...pointerDirections.keys()].forEach(finishDirectionPointer);
+}
+window.addEventListener('blur', releaseAllDirectionPointers);
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   sideBySide = !portrait;
@@ -367,7 +423,7 @@ async function startGame() {
 window.addEventListener('error',event=>{console.error('DS Tester error',event.error||event.message);try{toast('A screen error occurred. Return to the library and reopen the game.');}catch(e){}});
 window.addEventListener('unhandledrejection',event=>{console.error('DS Tester async error',event.reason);try{toast('A task failed safely. Your game library was not changed.');}catch(e){}});
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) flushGameSaves();
+  if (document.hidden) { releaseAllDirectionPointers(); flushGameSaves(); }
   if (!ready()) return;
   try { document.hidden ? emulator().pause(true) : emulator().play(true); } catch (error) {}
 });
