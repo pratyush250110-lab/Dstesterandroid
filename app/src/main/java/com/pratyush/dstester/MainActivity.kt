@@ -11,7 +11,6 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import android.os.Build
@@ -32,27 +31,8 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemUi()
 
-        val assetsHandler = WebViewAssetLoader.AssetsPathHandler(this)
         assetLoader = WebViewAssetLoader.Builder()
-            // SharedArrayBuffer is required by EmulatorJS threaded WebAssembly.
-            // These isolation headers are served for the app's local assets.
-            .addPathHandler("/assets/", object : WebViewAssetLoader.PathHandler {
-                override fun handle(path: String): WebResourceResponse? {
-                    val response = assetsHandler.handle(path) ?: return null
-                    val headers = HashMap<String, String>()
-                    response.responseHeaders?.let { headers.putAll(it) }
-                    headers["Cross-Origin-Opener-Policy"] = "same-origin"
-                    headers["Cross-Origin-Embedder-Policy"] = "require-corp"
-                    return WebResourceResponse(
-                        response.mimeType,
-                        response.encoding,
-                        response.statusCode,
-                        response.reasonPhrase,
-                        headers,
-                        response.data
-                    )
-                }
-            })
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
         web = WebView(this)
@@ -74,11 +54,6 @@ class MainActivity : Activity() {
             }
         }, "DSHaptics")
         web.setBackgroundColor(android.graphics.Color.BLACK)
-        // Keep the emulator's WebGL/WebAssembly surface on the hardware renderer.
-        web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
-        }
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
