@@ -5,7 +5,7 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {vibration:true,vibrationStrength:55,performance:true,theme:'classic',controlType:'dpad',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
+const DEFAULT_PREFS = {vibration:true,vibrationStrength:55,performance:true,theme:'classic',controlType:'dpad',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,core:'desmume2015',controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
@@ -102,6 +102,7 @@ function applyControlPrefs(){
 function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
+  $('#emulatorCore').value=prefs.core||'desmume2015';
   $('#controllerTheme').value=prefs.theme||'classic';
   $('#movementControl').value=prefs.controlType||'dpad';
   $('#uiTheme').value=prefs.uiTheme||'dark';
@@ -465,6 +466,7 @@ $('#arrangeControls').onclick=()=>setArrangeMode(true);
 $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
+$('#emulatorCore').onchange=event=>{prefs.core=event.target.value;savePrefs();toast('Emulator core saved for the next game launch');};
 $('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
 $('#movementControl').onchange=event=>{prefs.controlType=event.target.value;savePrefs();applyControlPrefs();toast(prefs.controlType==='joystick'?'Virtual joystick enabled':'Classic D-pad enabled');};
 $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
@@ -559,7 +561,9 @@ async function startGame() {
   if (romUrl) URL.revokeObjectURL(romUrl);
   romUrl = URL.createObjectURL(currentFile);
   window.EJS_player = '#game';
-  window.EJS_core = 'desmume';
+  // DeSmuME 2015 is the performance-oriented fallback core; users can
+  // switch to the newer DeSmuME core for games with compatibility issues.
+  window.EJS_core = prefs.core === 'desmume' ? 'desmume' : 'desmume2015';
   window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
   window.EJS_gameUrl = romUrl;
   window.EJS_gameName = currentName;
@@ -584,7 +588,7 @@ async function startGame() {
     'desmume_screens_layout': window.matchMedia('(orientation: portrait)').matches ? 'top/bottom' : 'left/right',
     'desmume_pointer_type': 'touch',
     // A little extra frame skipping trades some smoothness for emulation speed.
-    'desmume_frameskip': prefs.performance ? '2' : '0',
+    'desmume_frameskip': prefs.performance ? '1' : '0',
     'desmume_advanced_timing': 'disabled',
     'desmume_internal_resolution': '256x192'
   };
