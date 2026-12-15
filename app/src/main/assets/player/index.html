@@ -96,13 +96,15 @@
       </select></label>
       <label class="setting-row color-row"><span>Accent color</span><input id="accentColor" type="color" value="#d80b24"></label>
       <label class="setting-row color-row"><span>Controller button color</span><input id="buttonColor" type="color" value="#e7e8ed"></label>
+      <label class="setting-row color-row"><span>DS console background</span><input id="consoleColor" type="color" value="#d80b24"></label>
       <label class="setting-row"><span>Game shelf background</span><span class="background-actions"><label class="file-button" for="libraryBackground">Choose image</label><button type="button" id="clearLibraryBackground" class="mini-button">Clear</button></span></label>
       <input id="libraryBackground" type="file" accept="image/*" hidden>
       <small class="settings-note">Background images are resized and compressed before being saved on this device.</small>
     </div>
     <label class="toggle-row beta-toggle"><span><b>Prism UI <em class="beta-tag">BETA</em></b><small>Try the colourful glass interface inspired by Prism. Experimental and may be removed.</small></span><input id="prismUi" type="checkbox"></label>
     <label class="toggle-row"><span><b>Low UI effects mode</b><small>Reduce blur, shadows, gradients and animations if menus feel laggy. Game emulation is unchanged.</small></span><input id="lowUiMode" type="checkbox"></label>
-    <label class="toggle-row"><span><b>Button vibration</b><small>Short haptic tap when a control is pressed</small></span><input id="vibration" type="checkbox" checked></label>
+    <label class="toggle-row"><span><b>Button vibration</b><small>Haptic feedback when a controller button is pressed</small></span><input id="vibration" type="checkbox" checked></label>
+    <label class="setting-row vibration-strength"><span>Vibration strength <b id="vibrationStrengthValue">55%</b></span><input id="vibrationStrength" type="range" min="1" max="100" step="1" value="55"></label>
     <label class="toggle-row"><span><b>Performance mode</b><small>Frame-skip preference for the next game launch</small></span><input id="performance" type="checkbox" checked></label>
     <div class="settings-actions"><button id="resetSettings">RESET LAYOUT</button><button id="settingsDone">DONE</button></div>
     <p class="settings-footnote">During arrangement, drag any individual button. Use two fingers on that button to resize it.</p>
