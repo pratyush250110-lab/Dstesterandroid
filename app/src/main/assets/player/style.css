@@ -425,3 +425,35 @@ body.prism-ui.low-ui-effects .overlay{backdrop-filter:none;-webkit-backdrop-filt
 @media(prefers-reduced-motion:reduce){
   body.prism-ui *,body.prism-ui *::before,body.prism-ui *::after{animation:none!important;transition:none!important}
 }
+
+
+/* Prism dock beta: the reference's floating five-item glass dock and elastic lens.
+   Kept on the game-library screen only; no animated background blobs or heavy page effects. */
+.prism-dock[hidden]{display:none!important}
+.prism-dock{
+  position:fixed;z-index:30;left:50%;bottom:max(14px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:min(360px,calc(100vw - 36px));height:66px;
+  display:flex;align-items:stretch;padding:6px;border-radius:38px;gap:0;
+  color:#fff;background:linear-gradient(135deg,#ffffff30,#ffffff0a 48%,#ffffff20);
+  border:1px solid #ffffff65;
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  box-shadow:inset 0 1px 1px #ffffffa0,inset 0 -1px 1px #ffffff30,0 12px 32px #0007;
+  touch-action:none;overflow:hidden
+}
+.prism-dock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(90px 42px at calc(10% + var(--dock-x,0)*80%) 0,#ffffff65,transparent 72%),
+ radial-gradient(110px 32px at calc(90% - var(--dock-x,0)*80%) 100%,#8beeff55,transparent 72%)}
+.prism-dock button{position:relative;z-index:2;flex:1;min-width:0;display:grid;place-items:center;background:transparent;color:#fff;border-radius:30px;padding:0}
+.prism-dock button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.3,1.6,.5,1);will-change:transform}
+.prism-lens{position:absolute;z-index:1;left:6px;top:6px;bottom:6px;border-radius:32px;pointer-events:none;
+ background:linear-gradient(180deg,#ffffff5c,#ffffff13 48%,#ffffff35);
+ border:1px solid #ffffff72;
+ box-shadow:inset 0 2px 2px #ffffffd0,inset 0 -2px 3px #ffffff70,inset 7px 0 10px -5px #5ef2ffcc,inset -7px 0 10px -5px #ff6ad5cc,0 5px 16px #0004;
+ transition:transform .24s cubic-bezier(.3,1.6,.5,1),width .2s ease,background .2s ease}
+.prism-lens::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:30px;background:linear-gradient(#ffffffb0,#fff0)}
+.prism-lens::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,#ffffff90 48%,transparent 53%,#ffffff40 58%,transparent 63%);transform:translateX(8%)}
+.prism-lens.moving{transform:scale(1.04,1.12);background:linear-gradient(180deg,#ffffff38,#ffffff08 50%,#ffffff22)}
+body.prism-ui.low-ui-effects .prism-dock{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px #ffffff70,0 5px 14px #0005;background:#20263a}
+body.prism-ui.low-ui-effects .prism-lens{transition:none;box-shadow:inset 0 1px #ffffff70;border-color:#ffffff55}
+@media(prefers-reduced-motion:reduce){.prism-dock *{transition:none!important}}
+@media(max-height:520px){.prism-dock{height:54px;bottom:8px}.prism-dock button svg{width:22px;height:22px}}
