@@ -3,7 +3,7 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% -25%,#ff6671 0,#d80b24 52%,#69000d 100%);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink);touch-action:none;user-select:none}
 button{border:0;font:inherit;cursor:pointer;touch-action:none}
 [hidden]{display:none!important}
-.console{position:fixed;inset:0;display:grid;grid-template-columns:minmax(100px,1fr) minmax(190px,auto) minmax(100px,1fr);align-items:center;gap:clamp(5px,1.3vw,22px);padding:clamp(7px,1.6vw,24px);overflow:hidden;background:linear-gradient(115deg,#ffffff0c,transparent 35%,#40000b22)}
+.console{position:fixed;inset:0;display:grid;grid-template-columns:minmax(100px,1fr) minmax(190px,auto) minmax(100px,1fr);align-items:center;gap:clamp(5px,1.3vw,22px);padding:clamp(7px,1.6vw,24px);overflow:hidden;background-color:var(--console-bg,#d80b24);background-image:linear-gradient(115deg,#ffffff0c,transparent 35%,#00000022)}
 .shell-highlight{position:absolute;inset:5px;border:1px solid #ffffff42;border-radius:30px;pointer-events:none;box-shadow:inset 0 1px #ffffff36}
 .side{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(5px,1.4vw,20px) 2px;position:relative;z-index:1}
 .shoulder-row{width:100%;display:flex;justify-content:center}
@@ -305,7 +305,7 @@ body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8p
 .settings-card .setting-group p{line-height:1.5}
 
 /* Independent per-button editor geometry. */
-[data-control-edit]{translate:var(--edit-x,0px) var(--edit-y,0px);scale:var(--edit-scale,1);transform-origin:center;touch-action:manipulation}
+[data-control-edit]{transform:translate(var(--edit-x,0px),var(--edit-y,0px)) scale(var(--edit-scale,1));transform-origin:center;touch-action:manipulation;will-change:transform}
 body.arranging-controls [data-control-edit]{touch-action:none!important;outline:2px dashed #ffe36b;outline-offset:4px;z-index:35;filter:drop-shadow(0 0 8px #ffdf5b99);cursor:grab}
 body.arranging-controls [data-control-edit].being-arranged{outline:3px solid white;outline-offset:5px;filter:drop-shadow(0 0 12px #ffffff)}
 body.arranging-controls [data-control-edit] *{pointer-events:none}
@@ -490,3 +490,11 @@ body.prism-ui.low-ui-effects .console .side button{
   -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:inset 0 1px #ffffff70,0 2px 5px #0005;
 }
+
+/* Arrange-mode touch editor: allow each face key and each D-pad arrow to receive multi-touch. */
+body.arranging-controls,body.arranging-controls *{ -webkit-user-select:none;user-select:none }
+body.arranging-controls [data-control-edit]{pointer-events:auto!important;touch-action:none!important}
+body.arranging-controls [data-control-edit].being-arranged{z-index:80!important;transform:translate(var(--edit-x,0px),var(--edit-y,0px)) scale(var(--edit-scale,1));}
+.vibration-strength{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.vibration-strength>span{display:flex;justify-content:space-between;align-items:center}
+.vibration-strength input{width:100%;accent-color:var(--accent)}
