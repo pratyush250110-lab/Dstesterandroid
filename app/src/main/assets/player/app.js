@@ -293,20 +293,50 @@ document.querySelectorAll('[data-btn]').forEach(el => {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, off));
 });
 const dirs = { up: 4, down: 5, left: 6, right: 7 };
-document.querySelectorAll('[data-dir]').forEach(el => {
-  const n = dirs[el.dataset.dir];
-  el.addEventListener('pointerdown', event => {
+const dpad = document.querySelector('.dpad');
+if (dpad) {
+  const activeDirections = new Map();
+  const directionAt = (x, y) => {
+    const target = document.elementFromPoint(x, y);
+    const arrow = target?.closest?.('[data-dir]');
+    return arrow && dpad.contains(arrow) ? arrow : null;
+  };
+  const changeDirection = (pointerId, next) => {
+    const previous = activeDirections.get(pointerId);
+    if (previous === next) return;
+    if (previous) {
+      input(dirs[previous.dataset.dir], false);
+      previous.classList.remove('down');
+    }
+    if (next) {
+      activeDirections.set(pointerId, next);
+      input(dirs[next.dataset.dir], true);
+      next.classList.add('down');
+    } else {
+      activeDirections.delete(pointerId);
+    }
+  };
+  dpad.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const arrow = directionAt(event.clientX, event.clientY);
+    if (!arrow) return;
     event.preventDefault();
-    if (el.setPointerCapture) el.setPointerCapture(event.pointerId);
-    input(n, true);
+    try { dpad.setPointerCapture(event.pointerId); } catch (e) {}
+    changeDirection(event.pointerId, arrow);
     vibrate();
-    el.classList.add('down');
   });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, () => {
-    input(n, false);
-    el.classList.remove('down');
-  }));
-});
+  dpad.addEventListener('pointermove', event => {
+    if (!activeDirections.has(event.pointerId)) return;
+    event.preventDefault();
+    // Keep the same finger down and transfer the held direction as it crosses arrows.
+    changeDirection(event.pointerId, directionAt(event.clientX, event.clientY));
+  });
+  const endDirection = event => {
+    if (!activeDirections.has(event.pointerId)) return;
+    changeDirection(event.pointerId, null);
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => dpad.addEventListener(type, endDirection));
+}
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   sideBySide = !portrait;
