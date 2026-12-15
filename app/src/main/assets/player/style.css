@@ -519,3 +519,19 @@ body.arranging-controls [data-control-edit].being-arranged{z-index:80!important;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-y;
 }
+
+/* Optional virtual analog joystick, selectable from Settings. */
+.virtual-joystick[hidden]{display:none!important}
+.virtual-joystick{width:min(90%,clamp(110px,17vw,190px));aspect-ratio:1;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 5px 5px #53000d45)}
+.joystick-ring{width:100%;height:100%;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#ffffff48,#20263355 72%);border:3px solid #ffffff70;box-shadow:inset 0 4px 16px #0005,0 3px 0 #0003;touch-action:none}
+.joystick-knob{position:absolute;width:44%;height:44%;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 24%,#fff,#d7dbe4 45%,#777f91 100%);border:2px solid #ffffffa8;box-shadow:inset 0 2px 4px #fff,0 5px 12px #0006;pointer-events:none}
+body[data-controller-theme="midnight"] .joystick-ring{background:radial-gradient(circle,#393b55,#151724);border-color:#aaa0ff}
+body[data-controller-theme="midnight"] .joystick-knob{background:radial-gradient(circle at 30% 25%,#bdb2ff,#51477f 70%)}
+body[data-controller-theme="neon"] .joystick-ring{background:radial-gradient(circle,#352044,#111323);border-color:#ff3bd4;box-shadow:inset 0 0 18px #ff3bd455,0 0 12px #ff3bd455}
+body[data-controller-theme="neon"] .joystick-knob{background:radial-gradient(circle at 30% 25%,#a5fff7,#573b8d 75%);border-color:#ff8ce9}
+body[data-controller-theme="ocean"] .joystick-ring{background:radial-gradient(circle,#bdeeff,#347fa6);border-color:#e5faff}
+body[data-controller-theme="ocean"] .joystick-knob{background:radial-gradient(circle at 30% 25%,#fff,#68b7dd 75%)}
+body[data-controller-theme="mint"] .joystick-ring{background:radial-gradient(circle,#d8ffed,#559477);border-color:#eafff4}
+body[data-controller-theme="mint"] .joystick-knob{background:radial-gradient(circle at 30% 25%,#fff,#82c9aa 75%)}
+body.prism-ui .joystick-ring{background:linear-gradient(145deg,#ffffff55,#ffffff12);border-color:#ffffffa0;backdrop-filter:blur(8px);box-shadow:inset 0 2px 10px #ffffff35,0 5px 14px #0005}
+body.prism-ui .joystick-knob{background:linear-gradient(145deg,#ffffffdc,#9bdfff66);border-color:#ffffffcc;box-shadow:inset 0 2px 3px #fff,0 5px 12px #0005}
