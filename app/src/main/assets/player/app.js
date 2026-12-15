@@ -14,10 +14,70 @@ function applyUiPrefs(){
   document.body.dataset.uiTheme=prefs.uiTheme||'dark';
   document.body.classList.toggle('low-ui-effects',!!prefs.lowUiMode);
   document.body.classList.toggle('prism-ui',!!prefs.prismUi);
+  updatePrismDockVisibility();
   root.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(prefs.accentColor||'')?prefs.accentColor:'#d80b24');
   root.style.setProperty('--custom-button',/^#[0-9a-f]{6}$/i.test(prefs.buttonColor||'')?prefs.buttonColor:'#e7e8ed');
   const bg=prefs.libraryBackground||'';
   root.style.setProperty('--library-bg-image',bg.startsWith('data:image/')?'url("'+bg+'")':'none');
+}
+function updatePrismDockVisibility(){
+  const dock=document.getElementById('prismDock');
+  if(dock) dock.hidden=!(prefs.prismUi && !document.getElementById('boot')?.hidden);
+}
+function openPrismSettings(){
+  $('#menu').hidden=true;
+  $('#settings').hidden=false;
+  syncSettingsUI();
+}
+function activatePrismDock(action){
+  if(action==='library'){
+    $('#libraryList').scrollIntoView({behavior:prefs.lowUiMode?'auto':'smooth',block:'start'});
+  }else if(action==='import'){
+    $('#romPicker').click();
+  }else if(action==='settings'){
+    openPrismSettings();
+  }else if(action==='effects'){
+    prefs.lowUiMode=!prefs.lowUiMode;savePrefs();applyUiPrefs();
+    toast(prefs.lowUiMode?'Low UI effects enabled':'Full UI effects enabled');
+  }else if(action==='more'){
+    if(ready()) showMenu(true); else toast('Launch a game to open player options');
+  }
+}
+function initPrismDock(){
+  const nav=$('#prismDock'),lens=$('#prismLens');
+  if(!nav||!lens)return;
+  const buttons=[...nav.querySelectorAll('button[data-dock]')];
+  let selected=0,dragging=false;
+  const clampIndex=n=>Math.max(0,Math.min(buttons.length-1,n));
+  function render(){
+    const width=nav.clientWidth-12;
+    lens.style.width=(width/buttons.length)+'px';
+    lens.style.transform='translateX('+(selected*100)+'%)';
+    nav.style.setProperty('--dock-x',selected/(buttons.length-1));
+    buttons.forEach((b,i)=>{const icon=b.firstElementChild;if(icon)icon.style.transform='scale('+(1+.24*Math.max(0,1-Math.abs(i-selected)))+')';});
+  }
+  function indexAt(e){
+    const r=nav.getBoundingClientRect();
+    return clampIndex(Math.floor((e.clientX-r.left-6)/(r.width-12)*buttons.length));
+  }
+  function choose(i,run){
+    selected=clampIndex(i);render();
+    if(run)activatePrismDock(buttons[selected].dataset.dock);
+  }
+  nav.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    dragging=true;nav.setPointerCapture(e.pointerId);choose(indexAt(e),false);
+    lens.classList.add('moving');e.preventDefault();
+  });
+  nav.addEventListener('pointermove',e=>{if(dragging)choose(indexAt(e),false)});
+  const release=()=>{if(!dragging)return;dragging=false;lens.classList.remove('moving');activatePrismDock(buttons[selected].dataset.dock)};
+  nav.addEventListener('pointerup',release);nav.addEventListener('pointercancel',release);
+  nav.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-dock]');
+    if(b&&e.detail===0)choose(buttons.indexOf(b),true);
+  });
+  window.addEventListener('resize',render);
+  render();
 }
 function applyControlPrefs(){
   const root=document.documentElement;
@@ -261,14 +321,15 @@ function showMenu(open) {
 }
 $('#home').onclick = () => showMenu(true);
 function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; }
-$('#openSettings').onclick=()=>{ $('#menu').hidden=true; $('#settings').hidden=false; syncSettingsUI(); };
+$('#openSettings').onclick=openPrismSettings;
 $('#settingsClose').onclick=closeSettings;
 $('#settingsDone').onclick=closeSettings;
 $('#arrangeControls').onclick=()=>setArrangeMode(true);
 $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
-$('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
+$('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();
+initPrismDock();updatePrismDockVisibility();};
 $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
 $('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
@@ -334,12 +395,12 @@ $('#restart').onclick = () => {
 $('#change').onclick = () => {
   flushGameSaves();
   showMenu(false);
-  $('#boot').hidden = false;
+  $('#boot').hidden = false; updatePrismDockVisibility();
   try { emulator().pause(true); } catch (error) {}
 };
 $('#libraryBtn').onclick = () => {
   showMenu(false);
-  $('#boot').hidden = false;
+  $('#boot').hidden = false; updatePrismDockVisibility();
 };
 $('#volume').oninput = event => {
   try { emulator().setVolume(Number(event.target.value) / 100); } catch (error) {}
@@ -353,7 +414,7 @@ $('#romPicker').onchange = event => {
 };
 async function startGame() {
   if (!currentFile) return;
-  $('#boot').hidden = true;
+  $('#boot').hidden = true; updatePrismDockVisibility();
   $('#loading').hidden = false;
   $('#console').classList.add('on');
   if (romUrl) URL.revokeObjectURL(romUrl);
