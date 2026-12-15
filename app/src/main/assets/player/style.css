@@ -498,3 +498,24 @@ body.arranging-controls [data-control-edit].being-arranged{z-index:80!important;
 .vibration-strength{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .vibration-strength>span{display:flex;justify-content:space-between;align-items:center}
 .vibration-strength input{width:100%;accent-color:var(--accent)}
+
+
+/* Keep the entire settings sheet reachable on short screens and by touch scrolling. */
+#settings{
+  align-items:flex-start;
+  justify-content:center;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+}
+#settings .settings-card{
+  flex:0 0 auto;
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
