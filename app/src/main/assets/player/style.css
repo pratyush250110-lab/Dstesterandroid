@@ -288,7 +288,7 @@ body.arranging-controls .face{
   z-index:15;
 }
 body.arranging-controls .dpad button,
-body.arranging-controls .face button{pointer-events:none}
+body.arranging-controls .face button{pointer-events:auto!important;touch-action:none!important}
 body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8px;filter:drop-shadow(0 0 15px #ffffffcc)}
 #arrangeBar{
   position:fixed;z-index:60;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
@@ -457,3 +457,36 @@ body.prism-ui.low-ui-effects .prism-dock{backdrop-filter:none;-webkit-backdrop-f
 body.prism-ui.low-ui-effects .prism-lens{transition:none;box-shadow:inset 0 1px #ffffff70;border-color:#ffffff55}
 @media(prefers-reduced-motion:reduce){.prism-dock *{transition:none!important}}
 @media(max-height:520px){.prism-dock{height:54px;bottom:8px}.prism-dock button svg{width:22px;height:22px}}
+
+
+/* DS Tester mark: use the supplied twin-screen symbol as the app's visible logo. */
+.cartridge.app-logo{width:58px;height:58px;flex:0 0 58px;padding:3px;border:0;border-radius:13px;background:#fff;box-shadow:0 7px 18px #0007;overflow:hidden}
+.cartridge.app-logo svg{display:block;width:100%;height:100%}
+/* Remove the extra branding/status captions beneath the DS display. */
+.middle>.brand,.middle>.now-playing{display:none!important}
+/* Prism's glass treatment also applies to the handheld's physical controls. */
+body.prism-ui .console .side .dpad button,
+body.prism-ui .console .side .face button,
+body.prism-ui .console .side .small,
+body.prism-ui .console .side .shoulder,
+body.prism-ui .console .side .home{
+  background:linear-gradient(145deg,#ffffffa8,#ffffff28 48%,#9bdfff35)!important;
+  color:#f8fbff!important;
+  border:1px solid #ffffff85;
+  -webkit-backdrop-filter:blur(9px) saturate(165%);
+  backdrop-filter:blur(9px) saturate(165%);
+  box-shadow:inset 0 1px 2px #ffffffc9,inset 0 -2px 4px #ffffff30,0 5px 14px #0005,0 0 12px #8b78ff28;
+  text-shadow:0 1px 3px #10152a88;
+}
+body.prism-ui .console .side .dpad button,
+body.prism-ui .console .side .face button{outline:1px solid #ffffff30;outline-offset:-3px}
+body.prism-ui .console .side .shoulder,
+body.prism-ui .console .side .small{letter-spacing:.08em}
+body.prism-ui .bezel{
+  border-color:#ffffff70;
+  box-shadow:inset 0 1px 3px #ffffff45,0 0 0 3px #ffffff15,0 13px 32px #0008;
+}
+body.prism-ui.low-ui-effects .console .side button{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 1px #ffffff70,0 2px 5px #0005;
+}
