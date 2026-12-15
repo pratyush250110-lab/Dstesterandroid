@@ -24,7 +24,9 @@ function updatePrismDockVisibility(){
   const dock=document.getElementById('prismDock');
   if(dock) dock.hidden=!(prefs.prismUi && !document.getElementById('boot')?.hidden && document.getElementById('menu')?.hidden && document.getElementById('settings')?.hidden);
 }
+let settingsReturnToBoot=false;
 function openPrismSettings(){
+  settingsReturnToBoot=true;
   $('#menu').hidden=true;
   $('#settings').hidden=false;
   updatePrismDockVisibility();
@@ -322,8 +324,8 @@ function showMenu(open) {
   if (open) flushGameSaves();
 }
 $('#home').onclick = () => showMenu(true);
-function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=false; updatePrismDockVisibility(); }
-$('#openSettings').onclick=openPrismSettings;
+function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=!settingsReturnToBoot; settingsReturnToBoot=false; updatePrismDockVisibility(); }
+$('#openSettings').onclick=()=>{settingsReturnToBoot=false;$('#menu').hidden=true;$('#settings').hidden=false;syncSettingsUI();};
 $('#settingsClose').onclick=closeSettings;
 $('#settingsDone').onclick=closeSettings;
 $('#arrangeControls').onclick=()=>setArrangeMode(true);
