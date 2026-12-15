@@ -378,3 +378,50 @@ body[data-ui-theme="light"] #boot .boot-card .library-heading h2,body[data-ui-th
 body[data-ui-theme="light"] #boot .boot-card .game-info strong,body[data-ui-theme="nintendo"] #boot .boot-card .game-info strong{color:#202b3a}
 body[data-ui-theme="light"] #boot .boot-card .game-card,body[data-ui-theme="nintendo"] #boot .boot-card .game-card{background:#ffffffb8;border-color:#cbd5e1}
 body[data-ui-theme="light"] #boot .boot-card .hint,body[data-ui-theme="nintendo"] #boot .boot-card .hint{color:#65758a!important}
+
+
+/* Prism UI beta: an optional glass treatment limited to app overlays.
+   No animated blur blobs; blur is deliberately capped for lower-end phones. */
+.beta-toggle{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.beta-tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:8px;background:linear-gradient(100deg,#7b61ff,#ed59c7);color:#fff;font-size:8px;font-style:normal;letter-spacing:.12em;vertical-align:2px}
+body.prism-ui{background:radial-gradient(ellipse at 12% 8%,#7b61ff55,transparent 38%),radial-gradient(ellipse at 88% 88%,#00c9d455,transparent 36%),radial-gradient(ellipse at 80% 12%,#ed59c744,transparent 34%),#080b18}
+body.prism-ui .overlay{background:linear-gradient(135deg,#070b18d9,#10152ad9);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2)}
+body.prism-ui .boot-card,body.prism-ui .menu-card,body.prism-ui .settings-card{
+  position:relative;overflow:hidden;border:1px solid #ffffff45;border-radius:28px;
+  background:linear-gradient(135deg,#ffffff26,#ffffff0b 42%,#ffffff12);
+  color:#f7f8ff;box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 1px #ffffff20,0 16px 42px #0007;
+}
+body.prism-ui .boot-card::before,body.prism-ui .menu-card::before,body.prism-ui .settings-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(125deg,#ffffff22,transparent 27%,transparent 70%,#79eaff18);
+}
+body.prism-ui .menu-grid button,body.prism-ui .game-card{
+  border:1px solid #ffffff35;border-radius:16px;background:linear-gradient(135deg,#ffffff24,#ffffff0b);
+  color:#fff;box-shadow:inset 0 1px #ffffff35,0 5px 15px #0002;
+}
+body.prism-ui .menu-grid button small,body.prism-ui .game-info small{color:#c4cce0}
+body.prism-ui .menu-grid button>span{background:#ffffff20;color:#a9dfff}
+body.prism-ui .menu-grid button.primary,body.prism-ui .import,body.prism-ui .arrange-button{
+  background:linear-gradient(110deg,#7866ff,#bd5de5 55%,#20bcd0);color:#fff;border:1px solid #ffffff55;
+  box-shadow:inset 0 1px #ffffff80,0 7px 20px #6859e955;
+}
+body.prism-ui .menu-card header .eyebrow,body.prism-ui .settings-card .eyebrow{color:#a8dfff}
+body.prism-ui .menu-card header button{background:#ffffff20;color:#fff;border:1px solid #ffffff30}
+body.prism-ui .volume,body.prism-ui .settings-card .setting-row{color:#f5f7ff}
+body.prism-ui .settings-card .settings-note,body.prism-ui .settings-footnote{color:#c4cce0}
+body.prism-ui .theme-select{background:#171b30;color:#fff;border-color:#ffffff35}
+body.prism-ui .file-button,body.prism-ui .mini-button{background:#ffffff18;color:#fff;border-color:#ffffff35}
+body.prism-ui #boot .boot-card{background-image:linear-gradient(135deg,#11172bd9,#101329d9),var(--library-bg-image)}
+body.prism-ui .update-notice{background:#4a3d2466;border-color:#f4cf7655}
+body.prism-ui .empty{border-color:#ffffff45;color:#d9e1f4!important}
+body.prism-ui #arrangeBar{background:#141a30eF;border-color:#ffffff45;box-shadow:inset 0 1px #ffffff35,0 8px 25px #0007}
+body.prism-ui #toast{background:#171d34ed;border-color:#ffffff45;box-shadow:0 8px 24px #0006}
+body.prism-ui .menu-card,body.prism-ui .settings-card,body.prism-ui .boot-card{isolation:isolate}
+body.prism-ui.low-ui-effects,body.prism-ui.low-ui-effects .overlay{background:#0b1020}
+body.prism-ui.low-ui-effects .boot-card,body.prism-ui.low-ui-effects .menu-card,body.prism-ui.low-ui-effects .settings-card{
+  background:#151b2c;border-color:#46516d;box-shadow:none
+}
+body.prism-ui.low-ui-effects .overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-reduced-motion:reduce){
+  body.prism-ui *,body.prism-ui *::before,body.prism-ui *::after{animation:none!important;transition:none!important}
+}
