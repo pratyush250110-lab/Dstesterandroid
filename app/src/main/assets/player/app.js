@@ -5,7 +5,7 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {vibration:true,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
+const DEFAULT_PREFS = {vibration:true,vibrationStrength:55,performance:true,theme:'classic',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
@@ -17,6 +17,7 @@ function applyUiPrefs(){
   updatePrismDockVisibility();
   root.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(prefs.accentColor||'')?prefs.accentColor:'#d80b24');
   root.style.setProperty('--custom-button',/^#[0-9a-f]{6}$/i.test(prefs.buttonColor||'')?prefs.buttonColor:'#e7e8ed');
+  root.style.setProperty('--console-bg',/^#[0-9a-f]{6}$/i.test(prefs.consoleColor||'')?prefs.consoleColor:'#d80b24');
   const bg=prefs.libraryBackground||'';
   root.style.setProperty('--library-bg-image',bg.startsWith('data:image/')?'url("'+bg+'")':'none');
 }
@@ -100,6 +101,9 @@ function syncSettingsUI(){
   $('#uiTheme').value=prefs.uiTheme||'dark';
   $('#accentColor').value=prefs.accentColor||'#d80b24';
   $('#buttonColor').value=prefs.buttonColor||'#e7e8ed';
+  $('#consoleColor').value=prefs.consoleColor||'#d80b24';
+  $('#vibrationStrength').value=String(Math.max(1,Math.min(100,Number(prefs.vibrationStrength)||55)));
+  $('#vibrationStrengthValue').textContent=$('#vibrationStrength').value+'%';
   $('#lowUiMode').checked=!!prefs.lowUiMode;
   $('#prismUi').checked=!!prefs.prismUi;
   applyControlPrefs();
@@ -114,6 +118,7 @@ function setArrangeMode(enabled){
   if(enabled){$('#settings').hidden=true;toast('Tap and drag ANY button · pinch to resize');}
   else {savePrefs();applyControlPrefs();}
 }
+function distanceBetween(a,b){const dx=a.x-b.x,dy=a.y-b.y;return Math.hypot(dx,dy);}
 function attachDirectControlEditing(){
   document.querySelectorAll('[data-control-edit]').forEach(el=>{
     const state={points:new Map(),start:null,pinchDistance:0,pinchSize:100};
@@ -158,7 +163,14 @@ function attachDirectControlEditing(){
     ['pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,finish,true));
   });
 }
-function vibrate(){ if(prefs.vibration && navigator.vibrate){ try{navigator.vibrate(12);}catch(e){} } }
+function vibrate(){
+  if(!prefs.vibration)return;
+  const strength=Math.max(1,Math.min(100,Number(prefs.vibrationStrength)||55));
+  try{
+    if(window.DSHaptics&&typeof window.DSHaptics.vibrate==='function')window.DSHaptics.vibrate(strength,18);
+    else if(navigator.vibrate)navigator.vibrate(Math.round(5+strength*.22));
+  }catch(e){}
+}
 const emulator = () => window.EJS_emulator;
 const ready = () => !!(emulator() && emulator().started && emulator().gameManager);
 
@@ -336,6 +348,8 @@ $('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs(
 $('#uiTheme').onchange=event=>{prefs.uiTheme=event.target.value;savePrefs();applyUiPrefs();};
 $('#accentColor').oninput=event=>{prefs.accentColor=event.target.value;savePrefs();applyUiPrefs();};
 $('#buttonColor').oninput=event=>{prefs.buttonColor=event.target.value;savePrefs();applyUiPrefs();};
+$('#consoleColor').oninput=event=>{prefs.consoleColor=event.target.value;savePrefs();applyUiPrefs();};
+$('#vibrationStrength').oninput=event=>{prefs.vibrationStrength=Number(event.target.value);$('#vibrationStrengthValue').textContent=prefs.vibrationStrength+'%';savePrefs();if(prefs.vibration)vibrate();};
 $('#lowUiMode').onchange=event=>{prefs.lowUiMode=event.target.checked;savePrefs();applyUiPrefs();toast(prefs.lowUiMode?'Low UI effects enabled':'Full UI effects enabled');};
 $('#prismUi').onchange=event=>{prefs.prismUi=event.target.checked;savePrefs();applyUiPrefs();toast(prefs.prismUi?'Prism UI beta enabled':'Prism UI beta disabled');};
 $('#libraryBackground').onchange=event=>{
