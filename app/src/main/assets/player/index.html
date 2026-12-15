@@ -18,6 +18,9 @@
         <button data-dir="up" data-control-edit="dpad-up" aria-label="Up">▲</button><button data-dir="left" data-control-edit="dpad-left" aria-label="Left">◀</button>
         <button data-dir="right" data-control-edit="dpad-right" aria-label="Right">▶</button><button data-dir="down" data-control-edit="dpad-down" aria-label="Down">▼</button>
       </div>
+      <div class="virtual-joystick" id="virtualJoystick" data-control-edit="joystick" aria-label="Virtual analog joystick" hidden>
+        <div class="joystick-ring"><div class="joystick-knob" id="joystickKnob"></div></div>
+      </div>
       <button class="small" data-btn="2" data-control-edit="select">SELECT</button>
     </div>
     <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
@@ -88,6 +91,7 @@
       <p class="settings-note">Every D-pad direction, A/B/X/Y, START, SELECT, L/R and HOME button can be moved and resized separately.</p>
       <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
+    <div class="setting-group"><h3>CONTROLS</h3><label class="setting-row"><span>Movement control</span><select id="movementControl" class="theme-select"><option value="dpad">Classic D-pad</option><option value="joystick">Virtual joystick</option></select></label><p class="settings-note">Choose the movement control shown on the left side. Use Arrange Controls to move or resize it.</p></div>
     <div class="setting-group"><h3>CONTROLLER THEME</h3><label class="setting-row"><span>Button appearance</span><select id="controllerTheme" class="theme-select"><option value="classic">Classic DS</option><option value="midnight">Midnight</option><option value="neon">Neon Arcade</option><option value="ocean">Ocean Blue</option><option value="mint">Mint Console</option></select></label></div>
     <div class="setting-group appearance-group">
       <h3>APP APPEARANCE</h3>
