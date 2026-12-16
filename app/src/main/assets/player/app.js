@@ -155,7 +155,12 @@ function attachDirectControlEditing(){
         item.x=Math.round(state.start.baseX+pts[0].x-state.start.x);
         item.y=Math.round(state.start.baseY+pts[0].y-state.start.y);
       }
-      applyControlPrefs();savePrefs();
+      // Update only the edited element. Re-applying every control on each
+      // pointer frame can reset layout during Android WebView touch/capture.
+      el.style.setProperty('--edit-x',item.x+'px');
+      el.style.setProperty('--edit-y',item.y+'px');
+      el.style.setProperty('--edit-scale',String(Math.max(.65,Math.min(1.5,item.size/100))));
+      savePrefs();
     },true);
     const finish=event=>{
       if(!state.points.has(event.pointerId))return;
