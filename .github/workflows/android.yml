@@ -53,7 +53,7 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           # Existing repository versionCode is 2. Add 2 to the workflow run
           # number so every new build is above it and later builds increase.
-          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 2))" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
           echo "VERSION_NAME=1.$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
