@@ -37,7 +37,7 @@ button{border:0;font:inherit;cursor:pointer;touch-action:none}
 .hinge{position:absolute;left:-5px;right:-5px;bottom:clamp(12px,3vh,24px);height:4px;border-radius:8px;background:linear-gradient(#66000d,#ff7580,#850011);opacity:.7}
 .now-playing{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;color:#ffe3e6;font-size:clamp(7px,1vw,10px);font-weight:900;letter-spacing:.13em;white-space:nowrap;overflow:hidden}
 .now-playing span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:80%}
-.down,button:active{transform:translateY(2px);filter:brightness(.91)}
+.down,button:active{translate:0 2px;filter:brightness(.91)}
 .overlay{position:fixed;inset:0;z-index:20;background:#12070bdc;backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;color:#fff;text-align:left;padding:clamp(12px,3vw,28px)}
 .boot-card{width:min(560px,94vw);max-height:94dvh;overflow:auto;display:flex;flex-direction:column;gap:clamp(10px,2vh,18px);padding:clamp(16px,3vw,28px);border:1px solid #ffffff28;border-radius:23px;background:linear-gradient(145deg,#262932f5,#101116f5);box-shadow:0 22px 65px #0009}
 .boot-top{display:flex;align-items:center;gap:17px}
