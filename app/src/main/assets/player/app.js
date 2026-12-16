@@ -92,9 +92,9 @@ function applyControlPrefs(){
   const joystickElement=document.getElementById('virtualJoystick');
   if(dpadElement)dpadElement.hidden=useJoystick;
   if(joystickElement)joystickElement.hidden=!useJoystick;
-  root.style.setProperty('--joystick-size',Math.max(70,Math.min(140,Number(prefs.joystickSize)||100))+'%');
-  root.style.setProperty('--joystick-ring-opacity',(Math.max(10,Math.min(100,Number(prefs.joystickRingOpacity)||65))/100).toString());
-  root.style.setProperty('--joystick-knob-opacity',(Math.max(10,Math.min(100,Number(prefs.joystickKnobOpacity)||100))/100).toString());
+  root.style.setProperty('--joystick-size',(Math.max(70,Math.min(140,Number(prefs.joystickSize)||100))/100).toString());
+  root.style.setProperty('--joystick-ring-opacity',Math.max(10,Math.min(100,Number(prefs.joystickRingOpacity)||65))+'%');
+  root.style.setProperty('--joystick-knob-opacity',Math.max(10,Math.min(100,Number(prefs.joystickKnobOpacity)||100))+'%');
   root.style.setProperty('--joystick-ring-color',/^#[0-9a-f]{6}$/i.test(prefs.joystickRingColor||'')?prefs.joystickRingColor:'#8bdcff');
   root.style.setProperty('--joystick-knob-color',/^#[0-9a-f]{6}$/i.test(prefs.joystickKnobColor||'')?prefs.joystickKnobColor:'#f3f7ff');
   root.style.setProperty('--joystick-border',(Math.max(1,Math.min(8,Number(prefs.joystickBorder)||3)))+'px');
