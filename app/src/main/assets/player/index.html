@@ -92,6 +92,26 @@
       <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
     <div class="setting-group"><h3>CONTROLS</h3><label class="setting-row"><span>Movement control</span><select id="movementControl" class="theme-select"><option value="dpad">Classic D-pad</option><option value="joystick">Virtual joystick</option></select></label><p class="settings-note">Choose the movement control shown on the left side. Use Arrange Controls to move or resize it.</p></div>
+    <div class="setting-group joystick-settings" id="joystickSettings">
+      <h3>JOYSTICK CUSTOMIZATION</h3>
+      <p class="settings-note">Choose a look and tune the touch feel. Changes preview instantly and are saved on this device.</p>
+      <div class="joystick-preview-row">
+        <div class="joystick-preview" id="joystickPreview" data-look="glass"><div class="joystick-preview-ring"><div class="joystick-preview-knob"></div></div></div>
+        <span class="settings-note">LIVE PREVIEW</span>
+      </div>
+      <label class="setting-row"><span>Joystick look</span><select id="joystickStyle" class="theme-select">
+        <option value="glass">Liquid Glass</option><option value="classic">Classic</option><option value="neon">Neon Glow</option><option value="minimal">Minimal</option><option value="retro">Retro</option>
+      </select></label>
+      <label class="setting-row"><span>Joystick size <b id="joystickSizeValue">100%</b></span><input id="joystickSize" type="range" min="70" max="140" step="1" value="100"></label>
+      <label class="setting-row"><span>Outer ring opacity <b id="joystickRingOpacityValue">65%</b></span><input id="joystickRingOpacity" type="range" min="10" max="100" step="1" value="65"></label>
+      <label class="setting-row"><span>Stick opacity <b id="joystickKnobOpacityValue">100%</b></span><input id="joystickKnobOpacity" type="range" min="10" max="100" step="1" value="100"></label>
+      <label class="setting-row color-row"><span>Ring colour</span><input id="joystickRingColor" type="color" value="#8bdcff"></label>
+      <label class="setting-row color-row"><span>Stick colour</span><input id="joystickKnobColor" type="color" value="#f3f7ff"></label>
+      <label class="setting-row"><span>Border thickness <b id="joystickBorderValue">3px</b></span><input id="joystickBorder" type="range" min="1" max="8" step="1" value="3"></label>
+      <label class="setting-row"><span>Dead zone <b id="joystickDeadzoneValue">22%</b></span><input id="joystickDeadzone" type="range" min="5" max="40" step="1" value="22"></label>
+      <label class="setting-row"><span>Touch behaviour</span><select id="joystickMode" class="theme-select"><option value="fixed">Fixed centre</option><option value="floating">Floating centre (touch anywhere)</option></select></label>
+      <button type="button" id="resetJoystickStyle" class="mini-button">RESET JOYSTICK LOOK</button>
+    </div>
     <div class="setting-group"><h3>CONTROLLER THEME</h3><label class="setting-row"><span>Button appearance</span><select id="controllerTheme" class="theme-select"><option value="classic">Classic DS</option><option value="midnight">Midnight</option><option value="neon">Neon Arcade</option><option value="ocean">Ocean Blue</option><option value="mint">Mint Console</option></select></label></div>
     <div class="setting-group appearance-group">
       <h3>APP APPEARANCE</h3>
