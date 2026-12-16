@@ -537,3 +537,49 @@ body.prism-ui .joystick-ring{background:linear-gradient(145deg,#ffffff55,#ffffff
 body.prism-ui .joystick-knob{background:linear-gradient(145deg,#ffffffdc,#9bdfff66);border-color:#ffffffcc;box-shadow:inset 0 2px 3px #fff,0 5px 12px #0005}
 
 .dpad[hidden]{display:none!important}
+
+
+/* Fit the emulator viewport to the actual combined DS screen aspect ratio.
+   Do not stretch the canvas to fill unused space in the centre column. */
+.console .middle{align-items:center;justify-content:center;min-width:0;min-height:0}
+.console .bezel{
+  flex:0 0 auto!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:92dvh!important;
+  aspect-ratio:8 / 3!important;
+  padding:0!important;
+  overflow:hidden;
+}
+.console .bezel #game{
+  flex:none!important;
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:inherit;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.console .bezel #game .ejs_canvas_parent{
+  width:100%!important;
+  height:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+.console .bezel #game canvas{
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+}
+@media(orientation:portrait){
+  .console .bezel{width:min(88vw,61.3dvh)!important;height:auto!important;aspect-ratio:2 / 3!important}
+}
+@media(orientation:landscape){
+  .console .bezel{width:min(58vw,245.3dvh)!important;height:auto!important;aspect-ratio:8 / 3!important}
+}
