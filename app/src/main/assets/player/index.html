@@ -39,9 +39,9 @@
   <aside class="side right">
     <div class="shoulder-row"><button class="shoulder" data-btn="11" data-control-edit="shoulder-r">R</button></div>
     <div class="control-stack">
-      <div class="face" aria-label="Action buttons">
-        <button data-btn="9" data-control-edit="x" class="x">X</button><button data-btn="1" data-control-edit="y" class="y">Y</button>
-        <button data-btn="8" data-control-edit="a" class="a">A</button><button data-btn="0" data-control-edit="b" class="b">B</button>
+      <div class="face" aria-label="Action buttons" data-control-edit="face-group">
+        <button data-btn="9" class="x">X</button><button data-btn="1" class="y">Y</button>
+        <button data-btn="8" class="a">A</button><button data-btn="0" class="b">B</button>
       </div>
       <div class="bottom"><button class="small" data-btn="3" data-control-edit="start">START</button><button id="home" data-control-edit="home" class="home" aria-label="Home menu">⌂</button></div>
     </div>
@@ -88,7 +88,7 @@
     <p class="settings-note">Customize the controller and DS display. In Arrange Controls, drag any button or the DS screen to move it; pinch with two fingers to resize it.</p>
     <div class="setting-group">
       <h3>TOUCH CUSTOMIZATION</h3>
-      <p class="settings-note">Move and resize the full DS display, every D-pad direction, A/B/X/Y, START, SELECT, L/R and HOME button separately.</p>
+      <p class="settings-note">Move and resize the full DS display, every D-pad direction, A/B/X/Y as one group, plus START, SELECT, L/R and HOME. Resize the A/B/X/Y group together.</p>
       <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
     <div class="setting-group"><h3>CONTROLS</h3><label class="setting-row"><span>Movement control</span><select id="movementControl" class="theme-select"><option value="dpad">Classic D-pad</option><option value="joystick">Virtual joystick</option></select></label><p class="settings-note">Choose the movement control shown on the left side. Use Arrange Controls to move or resize it.</p></div>
