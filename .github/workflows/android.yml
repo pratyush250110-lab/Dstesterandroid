@@ -40,7 +40,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 4))" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
           echo "VERSION_NAME=1.$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
