@@ -540,8 +540,7 @@ joystickSettingIds.forEach(id=>{
   const el=document.getElementById(id);
   if(!el)return;
   const update=()=>{
-    const key=id.replace(/^joystick([A-Z])/,(_,letter)=>letter.toLowerCase());
-    prefs[key]=el.type==='range'?Number(el.value):el.value;
+    prefs[id]=el.type==='range'?Number(el.value):el.value;
     const labels={joystickSize:'joystickSizeValue',joystickRingOpacity:'joystickRingOpacityValue',joystickKnobOpacity:'joystickKnobOpacityValue',joystickBorder:'joystickBorderValue',joystickDeadzone:'joystickDeadzoneValue'};
     if(labels[id])document.getElementById(labels[id]).textContent=el.value+(id==='joystickBorder'?'px':'%');
     savePrefs();applyControlPrefs();
