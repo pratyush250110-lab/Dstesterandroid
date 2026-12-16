@@ -289,13 +289,14 @@ function input(index, down) {
 document.querySelectorAll('[data-btn]').forEach(el => {
   const n = Number(el.dataset.btn);
   const on = event => {
+    if(arranging)return;
     event.preventDefault();
     if (el.setPointerCapture) el.setPointerCapture(event.pointerId);
     el.classList.add('down');
     vibrate();
     input(n, true);
   };
-  const off = () => { el.classList.remove('down'); input(n, false); };
+  const off = () => { el.classList.remove('down'); if(!arranging)input(n, false); };
   el.addEventListener('pointerdown', on);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, off));
 });
@@ -457,7 +458,8 @@ function showMenu(open) {
   try { open ? emulator().pause(true) : emulator().play(true); } catch (error) {}
   if (open) flushGameSaves();
 }
-$('#home').onclick = () => showMenu(true);
+$('#home').onclick = event => { if(arranging){event.preventDefault();event.stopImmediatePropagation();return;} showMenu(true); };
+document.addEventListener('click',event=>{if(!arranging)return;const control=event.target.closest?.('[data-control-edit]');if(control){event.preventDefault();event.stopImmediatePropagation();}},true);
 function closeSettings(){ $('#settings').hidden=true; $('#menu').hidden=!settingsReturnToBoot; settingsReturnToBoot=false; updatePrismDockVisibility(); }
 $('#openSettings').onclick=()=>{settingsReturnToBoot=false;$('#menu').hidden=true;$('#settings').hidden=false;syncSettingsUI();};
 $('#settingsClose').onclick=closeSettings;
