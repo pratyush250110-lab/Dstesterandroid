@@ -107,6 +107,9 @@ function applyControlPrefs(){
     el.style.setProperty('--edit-y',(Number(item.y)||0)+'px');
     el.style.setProperty('--edit-scale',String(Math.max(.65,Math.min(1.5,(Number(item.size)||100)/100))));
   });
+  // Reapply the emulator's canvas and touch mapping after a saved screen-size
+  // change, including settings restored from localStorage.
+  scheduleEmulatorResize();
 }
 function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
@@ -172,6 +175,7 @@ function attachDirectControlEditing(){
       event.preventDefault();event.stopImmediatePropagation();
       state.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
       const pts=[...state.points.values()],item=controlEditData(el);
+      const previousSize=item.size;
       if(pts.length>=2&&state.pinchDistance){
         item.size=Math.max(65,Math.min(150,Math.round(state.pinchSize*distanceBetween(pts[0],pts[1])/state.pinchDistance)));
       }else if(state.start&&pts.length===1){
@@ -183,6 +187,10 @@ function attachDirectControlEditing(){
       el.style.setProperty('--edit-x',item.x+'px');
       el.style.setProperty('--edit-y',item.y+'px');
       el.style.setProperty('--edit-scale',String(Math.max(.65,Math.min(1.5,item.size/100))));
+      // CSS transforms do not trigger ResizeObserver. Explicitly refresh
+      // EmulatorJS while the DS display is pinched so its touch-coordinate
+      // mapping follows the visible screen size.
+      if(el.dataset.controlEdit==='ds-screen'&&item.size!==previousSize) scheduleEmulatorResize();
       savePrefs();
     },true);
     const finish=event=>{
@@ -193,6 +201,7 @@ function attachDirectControlEditing(){
         const item=controlEditData(el);
         state.start={x:p.x,y:p.y,baseX:item.x,baseY:item.y};state.pinchDistance=0;
       }else if(state.points.size===0){state.start=null;state.pinchDistance=0;el.classList.remove('being-arranged');savePrefs();}
+      if(el.dataset.controlEdit==='ds-screen') scheduleEmulatorResize();
       if(arranging){event.preventDefault();event.stopImmediatePropagation();}
     };
     ['pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,finish,true));
@@ -470,11 +479,21 @@ function scheduleEmulatorResize() {
   cancelAnimationFrame(emulatorResizeFrame);
   clearTimeout(emulatorResizeTimer);
   emulatorResizeFrame = requestAnimationFrame(() => {
+    // Wait until the transformed display has settled before updating
+    // EmulatorJS; WebView can report stale canvas bounds in the same frame.
     emulatorResizeTimer = setTimeout(() => {
       if (!ready()) return;
-      try { emulator().handleResize(); }
-      catch (error) { console.warn('Could not resize DS display', error); }
-    }, 80);
+      try {
+        emulator().handleResize();
+        // A second pass catches WebView layouts that finish committing the
+        // scaled canvas one frame later. The debounce keeps this inexpensive.
+        requestAnimationFrame(() => {
+          if (!ready()) return;
+          try { emulator().handleResize(); }
+          catch (error) { console.warn('Could not finalize DS touch mapping', error); }
+        });
+      } catch (error) { console.warn('Could not resize DS display', error); }
+    }, 100);
   });
 }
 function applyScreenOrientation() {
