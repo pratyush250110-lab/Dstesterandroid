@@ -27,7 +27,7 @@
   </aside>
   <main class="middle">
     <div class="top-trim"><span class="camera"></span><span class="mic"></span><span class="led"></span></div>
-    <div class="bezel">
+    <div class="bezel" data-control-edit="ds-screen">
       <div class="screen-label"><span>TOP SCREEN</span><span class="screen-dot"></span></div>
       <div id="game"></div>
       <div class="screen-footer"><span>TOUCH SCREEN</span><span id="saveStatus">AUTO-SAVE ON</span></div>
@@ -85,10 +85,10 @@
 <section id="settings" class="overlay" hidden>
   <div class="settings-card">
     <header><div><span class="eyebrow">PERSONALIZE YOUR HANDHELD</span><strong>APP SETTINGS</strong></div><button id="settingsClose" aria-label="Close settings">✕</button></header>
-    <p class="settings-note">Customize every control separately. Drag any button to move it and pinch with two fingers to resize it.</p>
+    <p class="settings-note">Customize the controller and DS display. In Arrange Controls, drag any button or the DS screen to move it; pinch with two fingers to resize it.</p>
     <div class="setting-group">
       <h3>TOUCH CUSTOMIZATION</h3>
-      <p class="settings-note">Every D-pad direction, A/B/X/Y, START, SELECT, L/R and HOME button can be moved and resized separately.</p>
+      <p class="settings-note">Move and resize the full DS display, every D-pad direction, A/B/X/Y, START, SELECT, L/R and HOME button separately.</p>
       <button id="arrangeControls" class="arrange-button">✥ ARRANGE CONTROLS</button>
     </div>
     <div class="setting-group"><h3>CONTROLS</h3><label class="setting-row"><span>Movement control</span><select id="movementControl" class="theme-select"><option value="dpad">Classic D-pad</option><option value="joystick">Virtual joystick</option></select></label><p class="settings-note">Choose the movement control shown on the left side. Use Arrange Controls to move or resize it.</p></div>
@@ -113,10 +113,10 @@
     <label class="setting-row"><span>DS emulator core</span><select id="emulatorCore" class="theme-select"><option value="desmume2015">DeSmuME 2015 · Performance</option><option value="desmume">DeSmuME · Compatibility</option></select></label>
     <p class="settings-note">If a game runs slowly, try DeSmuME 2015. If a game has glitches or fails to load, switch back to DeSmuME.</p>
     <div class="settings-actions"><button id="resetSettings">RESET LAYOUT</button><button id="settingsDone">DONE</button></div>
-    <p class="settings-footnote">During arrangement, drag any individual button. Use two fingers on that button to resize it.</p>
+    <p class="settings-footnote">During arrangement, drag any individual button or the DS screen. Use two fingers on the selected item to resize it.</p>
   </div>
 </section>
-<div id="arrangeBar" hidden><span>MOVE ANY BUTTON · PINCH TO RESIZE</span><button id="arrangeDone">DONE</button></div>
+<div id="arrangeBar" hidden><span>MOVE CONTROLS OR DS SCREEN · PINCH TO RESIZE</span><button id="arrangeDone">DONE</button></div>
 <div id="loading" class="loading" hidden><div class="spinner"></div><strong>POWERING ON</strong><span id="loadingText">Starting your game…</span></div>
 <div id="toast"></div>
 <script src="app.js"></script>
