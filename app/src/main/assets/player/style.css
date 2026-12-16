@@ -583,3 +583,26 @@ body.prism-ui .joystick-knob{background:linear-gradient(145deg,#ffffffdc,#9bdfff
 @media(orientation:landscape){
   .console .bezel{width:min(58vw,245.3dvh)!important;height:auto!important;aspect-ratio:8 / 3!important}
 }
+
+
+/* Restore direct touchscreen input to the emulator after control editing.
+   The DS screen is itself draggable only while arranging; during gameplay
+   the canvas and its parent must receive pointer/touch events normally. */
+body:not(.arranging-controls) .bezel,
+body:not(.arranging-controls) .bezel #game,
+body:not(.arranging-controls) .bezel #game *,
+body:not(.arranging-controls) .bezel canvas{
+  pointer-events:auto!important;
+  touch-action:none!important;
+}
+body:not(.arranging-controls) .bezel #game,
+body:not(.arranging-controls) .bezel #game .ejs_canvas_parent{
+  -webkit-user-select:none;
+  user-select:none;
+  overflow:hidden;
+}
+body.arranging-controls .bezel #game,
+body.arranging-controls .bezel #game *{
+  pointer-events:none!important;
+}
+body.arranging-controls .bezel{pointer-events:auto!important}
