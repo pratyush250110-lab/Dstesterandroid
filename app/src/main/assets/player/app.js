@@ -435,18 +435,52 @@ if(joystick){
   window.addEventListener('blur',resetJoystick);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)resetJoystick();});
 }
+// Keep EmulatorJS's internal input/rendering viewport in sync with the
+// CSS-sized DS display. On Android WebView, changing the bezel size can alter
+// the canvas box without producing a reliable orientationchange event.
+let emulatorResizeFrame = 0;
+let emulatorResizeTimer = 0;
+function scheduleEmulatorResize() {
+  if (!ready()) return;
+  cancelAnimationFrame(emulatorResizeFrame);
+  clearTimeout(emulatorResizeTimer);
+  emulatorResizeFrame = requestAnimationFrame(() => {
+    emulatorResizeTimer = setTimeout(() => {
+      if (!ready()) return;
+      try { emulator().handleResize(); }
+      catch (error) { console.warn('Could not resize DS display', error); }
+    }, 80);
+  });
+}
 function applyScreenOrientation() {
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   sideBySide = !portrait;
   try {
     if (ready()) {
       emulator().changeSettingOption('desmume_screens_layout', portrait ? 'top/bottom' : 'left/right');
-      emulator().handleResize();
+      scheduleEmulatorResize();
     }
   } catch (error) { console.warn('Could not update DS screen layout', error); }
 }
 window.addEventListener('orientationchange', () => setTimeout(applyScreenOrientation, 250));
 window.addEventListener('resize', () => setTimeout(applyScreenOrientation, 150));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', scheduleEmulatorResize, {passive:true});
+}
+// Observe the actual rendered display, including user-controlled size changes.
+if (window.ResizeObserver) {
+  const displayResizeObserver = new ResizeObserver(() => scheduleEmulatorResize());
+  const observeDisplay = () => {
+    ['.bezel', '#game', '#game .ejs_canvas_parent', '#game canvas'].forEach(selector => {
+      document.querySelectorAll(selector).forEach(element => displayResizeObserver.observe(element));
+    });
+  };
+  observeDisplay();
+  const gameRoot = document.getElementById('game');
+  if (gameRoot && window.MutationObserver) {
+    new MutationObserver(observeDisplay).observe(gameRoot, {childList:true,subtree:true});
+  }
+}
 
 function flushGameSaves() {
   try {
@@ -531,7 +565,7 @@ $('#layout').onclick = () => {
   sideBySide = !sideBySide;
   try {
     emulator().changeSettingOption('desmume_screens_layout', sideBySide ? 'left/right' : 'top/bottom');
-    emulator().handleResize();
+    scheduleEmulatorResize();
   } catch (error) {}
   toast(sideBySide ? 'Side-by-side screens' : 'Stacked DS screens');
 };
@@ -608,7 +642,7 @@ async function startGame() {
   window.EJS_onGameStart = () => {
     $('#loading').hidden = true;
     $('#nowPlaying').textContent = currentName;
-    setTimeout(() => { applyScreenOrientation(); try { emulator().handleResize(); } catch (error) {} }, 250);
+    setTimeout(() => { applyScreenOrientation(); scheduleEmulatorResize(); }, 250);
   };
   window.EJS_onSaveUpdate = () => {
     const status = $('#saveStatus');
