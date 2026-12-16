@@ -306,6 +306,15 @@ body.arranging-controls .being-arranged{outline:3px solid #fff;outline-offset:8p
 
 /* Independent per-button editor geometry. */
 [data-control-edit]{transform:translate(var(--edit-x,0px),var(--edit-y,0px)) scale(var(--edit-scale,1));transform-origin:center;touch-action:manipulation;will-change:transform}
+/* The DS canvas must be resized through real layout dimensions, not CSS scale().
+   EmulatorJS derives stylus coordinates from the canvas layout offsets; a transformed
+   ancestor can make its internal pointer mapping disagree with the visible pixels. */
+.bezel[data-control-edit="ds-screen"]{
+  width:calc(100% * var(--edit-scale,1));
+  height:calc(min(94dvh,900px) * var(--edit-scale,1));
+  transform:translate(var(--edit-x,0px),var(--edit-y,0px));
+  transform-origin:center;
+}
 body.arranging-controls [data-control-edit]{touch-action:none!important;outline:2px dashed #ffe36b;outline-offset:4px;z-index:35;filter:drop-shadow(0 0 8px #ffdf5b99);cursor:grab}
 body.arranging-controls [data-control-edit].being-arranged{outline:3px solid white;outline-offset:5px;filter:drop-shadow(0 0 12px #ffffff)}
 body.arranging-controls [data-control-edit] *{pointer-events:none}
