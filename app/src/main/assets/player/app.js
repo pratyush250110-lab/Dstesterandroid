@@ -5,7 +5,7 @@ const DB = 'dstester-library';
 const STORE = 'games';
 let games = [], currentFile = null, currentName = '', currentId = '', romUrl = null;
 let fast = false, sideBySide = false;
-const DEFAULT_PREFS = {joystickStyle:'glass',joystickSize:100,joystickRingOpacity:65,joystickKnobOpacity:100,joystickRingColor:'#8bdcff',joystickKnobColor:'#f3f7ff',joystickBorder:3,joystickDeadzone:22,joystickMode:'fixed',vibration:true,vibrationStrength:55,performance:true,theme:'classic',controlType:'dpad',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,core:'desmume2015',controls:{}};
+const DEFAULT_PREFS = {joystickStyle:'glass',joystickSize:100,joystickRingOpacity:65,joystickKnobOpacity:100,joystickRingColor:'#8bdcff',joystickKnobColor:'#f3f7ff',joystickBorder:3,joystickDeadzone:22,joystickMode:'fixed',vibration:true,vibrationStrength:55,performance:true,theme:'classic',controlType:'dpad',uiTheme:'dark',accentColor:'#d80b24',buttonColor:'#e7e8ed',consoleColor:'#d80b24',libraryBackground:'',lowUiMode:false,prismUi:false,core:'desmume2015',internalResolution:'512x384',textureScaling:'2',controls:{}};
 let prefs = (() => { try { return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem('dstester-ui-prefs') || '{}')}; } catch(e) { return {...DEFAULT_PREFS}; } })();
 if(!prefs.controls || typeof prefs.controls!=='object') prefs.controls={};
 function savePrefs(){ try { localStorage.setItem('dstester-ui-prefs',JSON.stringify(prefs)); } catch(e){ toast('Could not save settings. Device storage may be full.'); } }
@@ -115,6 +115,8 @@ function syncSettingsUI(){
   $('#vibration').checked=!!prefs.vibration;
   $('#performance').checked=!!prefs.performance;
   $('#emulatorCore').value=prefs.core||'desmume2015';
+  $('#internalResolution').value=['256x192','512x384','768x576','1024x768'].includes(prefs.internalResolution)?prefs.internalResolution:'512x384';
+  $('#textureScaling').value=['1','2','4'].includes(String(prefs.textureScaling))?String(prefs.textureScaling):'2';
   $('#controllerTheme').value=prefs.theme||'classic';
   $('#movementControl').value=prefs.controlType||'dpad';
   $('#joystickStyle').value=prefs.joystickStyle||'glass';
@@ -552,6 +554,8 @@ $('#arrangeDone').onclick=()=>setArrangeMode(false);
 $('#vibration').onchange=event=>{prefs.vibration=event.target.checked;savePrefs();if(prefs.vibration)vibrate();};
 $('#performance').onchange=event=>{prefs.performance=event.target.checked;savePrefs();toast('Performance preference saved for the next game launch');};
 $('#emulatorCore').onchange=event=>{prefs.core=event.target.value;savePrefs();toast('Emulator core saved for the next game launch');};
+$('#internalResolution').onchange=event=>{prefs.internalResolution=event.target.value;savePrefs();toast('3D resolution saved. Restart the game to apply it.');};
+$('#textureScaling').onchange=event=>{prefs.textureScaling=event.target.value;savePrefs();toast('Texture scaling saved for the next game launch');};
 $('#controllerTheme').onchange=event=>{prefs.theme=event.target.value;savePrefs();applyControlPrefs();};
 $('#movementControl').onchange=event=>{prefs.controlType=event.target.value;savePrefs();applyControlPrefs();toast(prefs.controlType==='joystick'?'Virtual joystick enabled':'Classic D-pad enabled');};
 const joystickSettingIds=['joystickStyle','joystickSize','joystickRingOpacity','joystickKnobOpacity','joystickRingColor','joystickKnobColor','joystickBorder','joystickDeadzone','joystickMode'];
@@ -691,7 +695,8 @@ async function startGame() {
     // A little extra frame skipping trades some smoothness for emulation speed.
     'desmume_frameskip': prefs.performance ? '1' : '0',
     'desmume_advanced_timing': 'disabled',
-    'desmume_internal_resolution': '256x192'
+    'desmume_internal_resolution': ['256x192','512x384','768x576','1024x768'].includes(prefs.internalResolution) ? prefs.internalResolution : '512x384',
+    'desmume_gfx_texture_scaling': ['1','2','4'].includes(String(prefs.textureScaling)) ? String(prefs.textureScaling) : '2'
   };
   window.EJS_Buttons = {
     playPause:false,restart:false,mute:false,settings:false,fullscreen:false,
